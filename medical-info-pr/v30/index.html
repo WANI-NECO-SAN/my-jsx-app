@@ -119,12 +119,21 @@ dialog::backdrop{background:#17153a70}
  .grid label small{display:none}
  #start{font-size:14px}
 }
+#finish{width:min(980px,96%);max-height:96dvh}
+#finishGrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:10px}
+#finishGrid>div{min-width:0}
+#sheet{max-width:100%;max-height:67vh;width:auto;display:block;margin:auto;border:1px solid #ccd0df}
+#copyBody{height:clamp(110px,24vh,330px);margin:8px 0;resize:vertical}
+#recoverNote,#sheetNote{font-size:14px;color:#474270;margin:6px 0}
+#finish select{font:inherit;padding:7px}
+#finish .check{margin:10px 0}
+@media(max-width:680px){#finishGrid{grid-template-columns:1fr}#output .actions{gap:5px}#output .actions button{font-size:13px;padding:6px}}
 </style>
 <header><span class="logo" aria-hidden="true">✦</span><strong>院内広報メーカー</strong><small>v30</small></header>
 <main>
 <div id="feedback" role="status"></div>
 <section>
-<div class="row"><h1 tabindex="-1">内容入力</h1><div class="row"><button id="importOld" hidden>v27読込</button><button id="example">入力例</button><button id="preview">誌面見本</button></div></div>
+<div class="row"><h1 tabindex="-1">内容入力</h1><div class="row"><button id="importOld" hidden>v27読込</button><button id="fromInput">原稿からPNG</button><button id="example">入力例</button><button id="preview">誌面見本</button></div></div>
 <p class="notice">ChatGPTに貼り付ける内容です。患者氏名・ID、職員の個人情報、外部に出せない資料は入力しないでください。</p>
 <form id="entry" autocomplete="off">
 <div class="grid">
@@ -152,7 +161,7 @@ dialog::backdrop{background:#17153a70}
 <p>作りたいページを押し、原稿と<strong>同じ会話</strong>に貼り付けて送信します。画像ができたら保存してください。</p>
 <div id="pages"></div>
 <p id="status" role="status"></p>
-<div class="actions"><button id="back">← 入力に戻る</button><button id="again">新しく作る</button></div>
+<div class="actions"><button id="back">← 入力に戻る</button><button id="fromOutput">文字が抜けたら｜原稿からPNG</button><button id="again">新しく作る</button></div>
 </section>
 <dialog id="sample">
 <div class="row"><h2>誌面の構成例</h2><button id="closeSample">閉じる</button></div>
@@ -160,6 +169,21 @@ dialog::backdrop{background:#17153a70}
 <p class="hint" id="layout"></p>
 </dialog>
 <dialog id="exampleDialog"><h2>入力例を選択</h2><p>選ぶと現在の入力内容とコピー履歴を置き換えます。</p><div class="actions"><button id="room">会議室の予約</button><button id="library">図書室の利用</button><button id="cancel">キャンセル</button></div></dialog>
+<dialog id="finish" aria-labelledby="finishTitle">
+<div class="row"><h2 id="finishTitle">原稿からPNG</h2><button id="closeFinish">閉じる</button></div>
+<div id="finishGrid">
+<div>
+<div class="row"><select aria-label="対象ページ" id="pageNumber"><option value="1">1ページ目</option><option value="2">2ページ目</option><option value="3">3ページ目</option><option value="4">4ページ目</option><option value="5">5ページ目</option><option value="6">6ページ目</option></select><button id="recover">原稿を取り出す指示をコピー</button></div>
+<p id="recoverNote" role="status">本文が手元にあれば、そのまま貼り付けられます。必要な場合は上の指示を元の会話に送ってください。</p>
+<label>1行目に見出し、2行目から本文<textarea id="copyBody" autocomplete="off" placeholder="図書室の使い方&#10;## 本を借りるとき&#10;受付で職員証を提示してください。&#10;図：本を選ぶ→受付→貸出"></textarea></label>
+<small>小見出しは「## 」、手順図は「図：受付→確認→完了」（2〜4項目）で入力。貼り付けた本文は画面を閉じるまでページ別に保持します。</small>
+<label class="check"><input type="checkbox" id="sheetBlank">上部25％を空ける</label>
+<button id="download" class="primary" disabled>A4縦のPNGを保存</button>
+<p id="sheetNote" role="status"></p>
+</div>
+<canvas id="sheet" width="1654" height="2339" aria-label="印刷イメージ"></canvas>
+</div>
+</dialog>
 <dialog id="manual"><h2>手動でコピー</h2><p>下の全文を選択してコピーしてください。</p><textarea readonly rows="9" aria-label="指示文" id="manualText"></textarea><div class="actions"><button id="cancelManual">戻る</button><button class="primary" id="copied">コピーしました</button></div></dialog>
 </main>
 
@@ -167,7 +191,8 @@ dialog::backdrop{background:#17153a70}
 (function(){
   const safe = (v, fallback='（なし）') => String(v || '').trim() || fallback;
 
-  window.buildMasterPrompt = function(data){
+  window.sheetFormat = '1行目は見出し、2行目以降は実際に掲載する本文。小見出しの行頭は「## 」。順序や因果を表す図だけ「図：受付→確認→完了」のように2〜4項目で記述（例の語句は使わず原稿通りに）。比較表は項目名と値の対応がわかる行にする。出典は「出典：」で始める。存在しない項目は追加しない。';
+window.buildMasterPrompt = function(data){
 return `# 医療情報室広報 制作MASTER
 ## 調査・編集・分割専用｜院内広報 汎用完全版
 
@@ -482,6 +507,9 @@ PCを見る、タブレットを確認する、資料を読む、ルーペで調
 ・数字から読み取れること
 ・当院との関係をどう扱うか
 
+各区間では、紙面に印刷する全文を次の形式のコードブロックに入れてください。図解の中の文字・数字・単位もすべて書いてください。動物や配置の指示はブロックの外に分けてください。
+${sheetFormat}
+
 【描画区間1】
 （画像生成にそのまま使える確定原稿）
 
@@ -517,113 +545,12 @@ PCを見る、タブレットを確認する、資料を読む、ルーペで調
 `;
   };
 
-  window.RENDER_PROMPT = `# 医療情報室広報 共通RENDER
-## 指定区間を1枚だけ画像化
+  window.RENDER_PROMPT = `日本語の本文を読めるA4縦の院内広報誌を、正面から見た平らな画像1枚として作成してください。
 
-同じ会話で利用者が確認した最新版の原稿と共通デザインDNAを使用してください。
-
-==================================================
-■ 1. 今回生成する内容
-==================================================
-
-冒頭のページ指定に従って、指定された描画区間だけを新規画像として1枚生成してください。過去の生成順や生成状態で対象を変更しないでください。
-
-==================================================
-■ 2. 原稿は変更しない
-==================================================
-
-修正を反映した確定済みの誌面用原稿だけを使用してください。編集メモ・作成者のTODO・禁止表現（「〜ではありません。」等）・指示文を誌面に載せないでください。
-
-新しく、大タイトル、導入、まとめ、キャッチコピー、一般論、数字、病院名、連絡先、QRコードを勝手に追加しないでください。
-今回の区間が記事の途中なら、途中の内容としてそのまま描いてください。
-最終区間なら、MASTERで確定済みの最終まとめを使用してください。
-
-==================================================
-■ 3. 最初の区間かどうかでレイアウトを変える
-==================================================
-
-冒頭で指定した余白条件を適用してください。
-
-==================================================
-■ 4. 画像生成モデルへ渡す内容
-==================================================
-
-画像生成モデルへ渡すのは、今回選んだ1区間の確定原稿、共通デザインDNA、今回必要なレイアウト条件だけです。
-
-画像生成モデルには、総ページ数、区間番号、PAGE 1 / PAGE 2、1/2・2/3など、前ページ、次ページ、前半／後半、他の区間を知らせないでください。
-
-画像生成モデルから見れば「A4縦の院内広報画像を1枚制作する」だけの仕事です。
-
-==================================================
-■ 5. 新しい画像として生成
-==================================================
-
-今回の確定原稿から、新しいA4縦画像を1枚生成してください。
-前に生成した誌面画像から引き継ぐのは、画像そのものではなく、テキストで定義された共通デザインDNAだけです。
-
-==================================================
-■ 6. デザイン
-==================================================
-
-MASTERの共通デザインDNAを適用してください。
-
-基本：
-・A4縦
-・白背景
-・濃紺を基本文字色
-・アクセントカラー1～2色
-・エディトリアルデザイン
-・インフォグラフィック中心
-・大胆な見出し
-・大きな数字
-・細いデジタル罫線
-・適度な非対称配置
-
-PowerPointの研修スライドや、角丸カードを大量に並べたWeb UI風にはしないでください。
-
-実在施設の位置を示す地図を、画像生成AIの推測で作成しないでください。
-正確な地理情報が与えられていない場合は、比較表・一覧・概念図を使用してください。
-
-==================================================
-■ 7. 動物キャラクター
-==================================================
-
-MASTERで確定した動物と画風を使用してください。
-手描きなのは動物だけです。
-「絵が好きな普通の人が、色鉛筆で丁寧に描いた少し不器用な絵」にしてください。
-人間の仕事を彷彿させる動作にしてください。
-吹き出し・セリフは禁止です。
-
-文字、図表、地図、アイコンなど、動物以外はすべて精密なデジタル表現にしてください。
-
-==================================================
-■ 8. 画像生成時の固定指示
-==================================================
-
-CREATE EXACTLY ONE SINGLE FLAT PORTRAIT A4 CANVAS.
-RETURN EXACTLY ONE FINAL IMAGE.
-THE IMAGE CONTAINS EXACTLY ONE PHYSICAL SHEET.
-THERE IS ONLY ONE OUTER PAGE BOUNDARY.
-USE THE FULL WIDTH AS ONE UNIFIED EDITORIAL LAYOUT.
-DO NOT CREATE TWO SIDE-BY-SIDE SHEETS.
-DO NOT DIVIDE THE CANVAS INTO TWO PAGE AREAS.
-DO NOT ADD PAGE NUMBERS.
-DO NOT CREATE MULTIPLE DESIGN VARIATIONS.
-USE ONLY THE FINALIZED CONTENT FOR THIS IMAGE.
-DO NOT INVENT NEW FACTS, NUMBERS, LABELS, CONTACT INFORMATION OR COPY.
-
-==================================================
-■ 9. 完成画像の生成方法
-==================================================
-
-完成誌面は画像生成モデルで作成してください。
-Python、Pillow、matplotlib、HTML/CSS、SVG、PowerPointなどで完成誌面を描画しないでください。
-
-==================================================
-■ 10. 生成後
-==================================================
-
-指定された画像を1枚生成したら終了してください。ほかの区間は続けて生成しないでください。`;
+指定した描画区間の最新版から、実際に印刷する見出し・本文・数字と単位・図解内のラベル・出典を抜き出し、その全文を画像生成への指示に直接含めてください。区間名だけを渡すと本文が欠けます。原稿が見つからなければ生成前にその区間の再掲を依頼してください。
+まず白地に濃紺の日本語本文を段落ごとに配置し、見出しと図解を組みます。確定原稿の数値、ラベル、比較の対応を守ってください。本文と図表に使用可能な面積の9割以上を使い、共通デザインの色・書体を適用します。動物は余白がある場合に限り小さな挿絵を1点まで。紙面の外枠、ページ番号、編集指示、架空の数字や連絡先は加えません。
+生成後、確認できる範囲で本文・数字・図解を照合してください。欠落や文字化けがある場合、または照合できない場合は、状況を一言伝え、同じ返答で次の形式の確定原稿をコードブロックで返してください。追加の画像生成は利用者の指示を待ちます。最後に「院内広報メーカーの『原稿からPNG』に貼り付けてください」と案内してください。
+`+sheetFormat;
 })();
 
 </script>
@@ -690,6 +617,7 @@ function show(index){
 }
 function edited(){
   revision++;
+  selectedPage=1;
   if(started){
     started=false;
     $('start').textContent='原稿の指示をコピーして次へ →';
@@ -808,6 +736,7 @@ function buildPages(){
     const button=document.createElement('button');
     button.textContent=n+'ページ目をコピー';
     button.onclick=()=>copyInstruction(button,imagePrompt(n),()=>{
+      selectedPage=n;
       button.textContent='✓ '+n+'ページ目 コピー済み';
       button.classList.add('copied');
       $('status').textContent=n+'ページ目の指示をコピーしました。同じ会話に貼り付けてください。';
@@ -815,8 +744,164 @@ function buildPages(){
     $('pages').append(button);
   }
 }
+const sheet = $('sheet');
+const pen = sheet.getContext('2d');
+const ink = '#182b49';
+const accent = '#086b70';
+const blocks = [];
+const family = '"Yu Gothic","Hiragino Sans","Noto Sans CJK JP",sans-serif';
+
+function wrapLines(text,width){
+  const lines=[];
+  let line='';
+  for(const char of text){
+    if(line && pen.measureText(line+char).width>width){
+      lines.push(line);
+      line='';
+    }
+    line+=char;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+function measurePage(size){
+  const items=[];
+  let height=0;
+  for(const block of blocks){
+    const title=block.type==='title';
+    const heading=block.type==='heading';
+    const flow=block.type==='flow';
+    const source=block.type==='source';
+    const fontSize=Math.round(size*(title?1.72:heading?1.15:source?0.8:1));
+    const font=(title||heading||flow?'bold ':'')+fontSize+'px '+family;
+    pen.font=font;
+    const cellWidth=(1454-60*(block.cells.length-1))/block.cells.length;
+    const lines=block.cells.map(cell=>wrapLines(cell,cellWidth-(flow||heading?64:0)));
+    const lineHeight=Math.ceil(fontSize*1.44);
+    const padding=heading||flow?18:0;
+    const boxHeight=Math.max(...lines.map(cell=>cell.length))*lineHeight+padding*2;
+    const gap=items.length?Math.round(size*(heading?0.9:0.56)):0;
+    height+=gap;
+    items.push({font,lines,cellWidth,lineHeight,padding,boxHeight,y:height,title,heading,flow,source});
+    height+=boxHeight;
+  }
+  return {items,height};
+}
+function drawPage(){
+  pen.fillStyle='white';
+  pen.fillRect(0,0,sheet.width,sheet.height);
+  $('download').disabled=true;
+  blocks.length=0;
+  const raw=$('copyBody').value.trim();
+  if(!raw){
+    $('sheetNote').textContent='1枚分の原稿を貼り付けると、ここに仕上がりが表示されます。';
+    return;
+  }
+  if(raw.length>5000){
+    $('sheetNote').textContent='長すぎるため、1枚分に分けてください。';
+    return;
+  }
+  for(const part of raw.split(/\r?\n/)){
+    const line=part.trim();
+    if(!line || line.startsWith('```')) continue;
+    let type='text';
+    let cells=[line];
+    if(!blocks.length){
+      type='title';
+      cells=[line.replace(/^#+\s+/,'')];
+    } else if(/^##\s+./.test(line)){
+      type='heading';
+      cells=[line.slice(2).trim()];
+    } else if(line.startsWith('図：') && line.includes('→')){
+      const steps=line.slice(2).split('→').map(step=>step.trim());
+      if(steps.length<=4 && steps.every(Boolean)){
+        type='flow';
+        cells=steps;
+      }
+    } else if(/^出典[：:]/.test(line)) type='source';
+    blocks.push({type,cells});
+  }
+  const top=$('sheetBlank').checked?604:90;
+  const available=sheet.height-top-100;
+  let size=56;
+  let page=measurePage(size);
+  while(page.height>available && size>32) page=measurePage(--size);
+  if(!blocks.length || page.height>available){
+    $('sheetNote').textContent='1枚に収まりません。本文を短くするか、ページを分けてください。';
+    return;
+  }
+  pen.textBaseline='middle';
+  pen.fillStyle=accent;
+  pen.fillRect(100,top-18,1454,10);
+  for(const item of page.items){
+    const y=top+item.y;
+    pen.font=item.font;
+    item.lines.forEach((lines,index)=>{
+      const x=100+index*(item.cellWidth+60);
+      if(item.heading||item.flow){
+        pen.fillStyle=item.flow?accent:'#e4f4f4';
+        pen.fillRect(x,y,item.cellWidth,item.boxHeight);
+        if(item.heading){
+          pen.fillStyle=accent;
+          pen.fillRect(x,y,10,item.boxHeight);
+        }
+      }
+      if(index){
+        pen.fillStyle=accent;
+        pen.textAlign='center';
+        pen.fillText('→',x-30,y+item.boxHeight/2,54);
+      }
+      pen.fillStyle=item.flow?'white':item.heading?accent:item.source?'#495b73':ink;
+      pen.textAlign=item.flow?'center':'left';
+      const left=x+(item.flow?item.cellWidth/2:item.heading?32:0);
+      const start=y+(item.boxHeight-lines.length*item.lineHeight)/2;
+      lines.forEach((line,i)=>pen.fillText(line,left,start+(i+0.5)*item.lineHeight));
+    });
+  }
+  $('sheetNote').textContent='文字・数字・改行を確認して保存してください。';
+  $('download').disabled=false;
+}
+let selectedPage=1;
+const pastedPages=new Map();
+function loadPastedPage(){
+  $('copyBody').value=pastedPages.get(selectedPage)||'';
+  $('sheetBlank').checked=selectedPage===1 && $('reserve').checked;
+  drawPage();
+}
+function openSheet(){
+  $('pageNumber').value=selectedPage;
+  openDialog('finish');
+  loadPastedPage();
+}
+$('pageNumber').onchange=()=>{
+  selectedPage=Number($('pageNumber').value);
+  loadPastedPage();
+};
+$('fromInput').onclick=$('fromOutput').onclick=openSheet;
+$('closeFinish').onclick=()=>closeDialog('finish');
+$('copyBody').oninput=()=>{
+  pastedPages.set(selectedPage,$('copyBody').value);
+  drawPage();
+};
+$('sheetBlank').onchange=drawPage;
+$('recover').onclick=()=>{
+  const text='この会話の最新の確定原稿のうち、描画区間'+selectedPage+'だけを、院内広報メーカーで組版するために再掲してください。画像生成は不要です。原稿が見つからない場合は原稿の再掲を依頼してください。見出し、本文、数字、単位、出典、表の値を正確に保持し、編集メモ・イラストの説明を除いて、次の書式でプレーンテキストのコードブロックを1つだけ返してください。\n'+sheetFormat;
+  copyInstruction($('recover'),text,()=>{
+    $('recoverNote').textContent='コピーしました。原稿を作った会話に送信し、返ってきた文章を下に貼り付けてください。';
+  });
+};
+$('download').onclick=()=>{
+  const link=document.createElement('a');
+  link.download='院内広報_'+selectedPage+'枚目.png';
+  link.href=sheet.toDataURL('image/png');
+  link.click();
+};
+
 function clearAll(){
-  if (!confirm('入力内容、端末に保存した内容、コピー履歴をクリアしますか？')) return;
+  if (!confirm('入力内容、端末に保存した内容、貼り付けた原稿、コピー履歴をクリアしますか？')) return;
+  pastedPages.clear();
+  $('copyBody').value='';
+  drawPage();
   $('save').checked=false;
   fillForm({});
   $('theme').setCustomValidity('');
