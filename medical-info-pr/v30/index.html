@@ -122,7 +122,7 @@ dialog::backdrop{background:#17153a70}
 #finish{width:min(980px,96%);max-height:96dvh}
 #finishGrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:10px}
 #finishGrid>div{min-width:0}
-#sheet{max-width:100%;max-height:67vh;width:auto;display:block;margin:auto;border:1px solid #ccd0df}
+#sheet{max-width:100%;max-height:67vh;width:100%;object-fit:contain;display:block;margin:auto;border:1px solid #ccd0df}
 #copyBody{height:clamp(110px,24vh,330px);margin:8px 0;resize:vertical}
 #recoverNote,#sheetNote{font-size:14px;color:#474270;margin:6px 0}
 #finish select{font:inherit;padding:7px}
@@ -181,7 +181,7 @@ dialog::backdrop{background:#17153a70}
 <button id="download" class="primary" disabled>A4縦のPNGを保存</button>
 <p id="sheetNote" role="status"></p>
 </div>
-<canvas id="sheet" width="1654" height="2339" aria-label="印刷イメージ"></canvas>
+<img id="sheet" hidden alt="印刷イメージ">
 </div>
 </dialog>
 <dialog id="manual"><h2>手動でコピー</h2><p>下の全文を選択してコピーしてください。</p><textarea readonly rows="9" aria-label="指示文" id="manualText"></textarea><div class="actions"><button id="cancelManual">戻る</button><button class="primary" id="copied">コピーしました</button></div></dialog>
@@ -744,7 +744,11 @@ function buildPages(){
     $('pages').append(button);
   }
 }
-const sheet = $('sheet');
+const sheet = document.createElement('canvas');
+sheet.width=1654;
+sheet.height=2339;
+let previewUrl;
+let previewRevision=0;
 const pen = sheet.getContext('2d');
 const ink = '#182b49';
 const accent = '#086b70';
@@ -790,6 +794,9 @@ function measurePage(size){
 function drawPage(){
   pen.fillStyle='white';
   pen.fillRect(0,0,sheet.width,sheet.height);
+  const current=++previewRevision;
+  $('sheet').hidden=true;
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
   $('download').disabled=true;
   blocks.length=0;
   const raw=$('copyBody').value.trim();
@@ -858,8 +865,19 @@ function drawPage(){
       lines.forEach((line,i)=>pen.fillText(line,left,start+(i+0.5)*item.lineHeight));
     });
   }
-  $('sheetNote').textContent='文字・数字・改行を確認して保存してください。';
-  $('download').disabled=false;
+  $('sheetNote').textContent='画像を作成しています。';
+  sheet.toBlob(blob=>{
+    if(current!==previewRevision) return;
+    if(!blob){
+      $('sheetNote').textContent='PNGを作れませんでした。もう一度貼り付けてください。';
+      return;
+    }
+    previewUrl=URL.createObjectURL(blob);
+    $('sheet').src=previewUrl;
+    $('sheet').hidden=false;
+    $('download').disabled=false;
+    $('sheetNote').textContent='プレビューを右クリック、または長押しして保存することもできます。';
+  },'image/png');
 }
 let selectedPage=1;
 const pastedPages=new Map();
@@ -893,8 +911,10 @@ $('recover').onclick=()=>{
 $('download').onclick=()=>{
   const link=document.createElement('a');
   link.download='院内広報_'+selectedPage+'枚目.png';
-  link.href=sheet.toDataURL('image/png');
+  link.href=previewUrl;
+  $('finish').append(link);
   link.click();
+  link.remove();
 };
 
 function clearAll(){
