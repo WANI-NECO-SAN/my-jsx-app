@@ -128,12 +128,20 @@ dialog::backdrop{background:#17153a70}
 #finish select{font:inherit;padding:7px}
 #finish .check{margin:10px 0}
 @media(max-width:680px){#finishGrid{grid-template-columns:1fr}#output .actions{gap:5px}#output .actions button{font-size:13px;padding:6px}}
+#fromOutput small{display:block;color:#54458b;font-size:13px}
+#fromOutput{padding-block:5px}
+#recover{font-size:14px;padding:8px}
+@media(max-width:680px){
+ #fromInput{order:3}
+ #finishTitle{font-size:16px}
+ #recover{font-size:13px}
+}
 </style>
 <header><span class="logo" aria-hidden="true">✦</span><strong>院内広報メーカー</strong><small>v30</small></header>
 <main>
 <div id="feedback" role="status"></div>
 <section>
-<div class="row"><h1 tabindex="-1">内容入力</h1><div class="row"><button id="importOld" hidden>v27読込</button><button id="fromInput">原稿からPNG</button><button id="example">入力例</button><button id="preview">誌面見本</button></div></div>
+<div class="row"><h1 tabindex="-1">内容入力</h1><div class="row"><button id="importOld" hidden>v27読込</button><button id="fromInput">文章を貼り付けて広報を作る</button><button id="example">入力例</button><button id="preview">誌面見本</button></div></div>
 <p class="notice">ChatGPTに貼り付ける内容です。患者氏名・ID、職員の個人情報、外部に出せない資料は入力しないでください。</p>
 <form id="entry" autocomplete="off">
 <div class="grid">
@@ -161,7 +169,7 @@ dialog::backdrop{background:#17153a70}
 <p>作りたいページを押し、原稿と<strong>同じ会話</strong>に貼り付けて送信します。画像ができたら保存してください。</p>
 <div id="pages"></div>
 <p id="status" role="status"></p>
-<div class="actions"><button id="back">← 入力に戻る</button><button id="fromOutput">文字が抜けたら｜原稿からPNG</button><button id="again">新しく作る</button></div>
+<div class="actions"><button id="back">← 入力に戻る</button><button id="fromOutput"><small>画像に文字が入らなかったら</small>文章を貼り付けて広報を作る</button><button id="again">新しく作る</button></div>
 </section>
 <dialog id="sample">
 <div class="row"><h2>誌面の構成例</h2><button id="closeSample">閉じる</button></div>
@@ -170,15 +178,15 @@ dialog::backdrop{background:#17153a70}
 </dialog>
 <dialog id="exampleDialog"><h2>入力例を選択</h2><p>選ぶと現在の入力内容とコピー履歴を置き換えます。</p><div class="actions"><button id="room">会議室の予約</button><button id="library">図書室の利用</button><button id="cancel">キャンセル</button></div></dialog>
 <dialog id="finish" aria-labelledby="finishTitle">
-<div class="row"><h2 id="finishTitle">原稿からPNG</h2><button id="closeFinish">閉じる</button></div>
+<div class="row"><h2 id="finishTitle">文章を貼り付けて広報を作る</h2><button id="closeFinish">閉じる</button></div>
 <div id="finishGrid">
 <div>
-<div class="row"><select aria-label="対象ページ" id="pageNumber"><option value="1">1ページ目</option><option value="2">2ページ目</option><option value="3">3ページ目</option><option value="4">4ページ目</option><option value="5">5ページ目</option><option value="6">6ページ目</option></select><button id="recover">原稿を取り出す指示をコピー</button></div>
-<p id="recoverNote" role="status">本文が手元にあれば、そのまま貼り付けられます。必要な場合は上の指示を元の会話に送ってください。</p>
-<label>1行目に見出し、2行目から本文<textarea id="copyBody" autocomplete="off" placeholder="図書室の使い方&#10;## 本を借りるとき&#10;受付で職員証を提示してください。&#10;図：本を選ぶ→受付→貸出"></textarea></label>
-<small>小見出しは「## 」、手順図は「図：受付→確認→完了」（2〜4項目）で入力。貼り付けた本文は画面を閉じるまでページ別に保持します。</small>
+<div class="row"><select aria-label="対象ページ" id="pageNumber"><option value="1">1ページ目</option><option value="2">2ページ目</option><option value="3">3ページ目</option><option value="4">4ページ目</option><option value="5">5ページ目</option><option value="6">6ページ目</option></select><button id="recover">ChatGPTに文章を出してもらう依頼文をコピー</button></div>
+<p id="recoverNote" role="status">文章が手元にあれば、下の欄に直接貼り付けてください。文章が必要なときは、上のボタンで依頼文をコピーし、元の会話に送ります。</p>
+<label>ここに1ページ分の文章を貼り付けてください<textarea id="copyBody" autocomplete="off" placeholder="図書室の使い方&#10;## 本を借りるとき&#10;受付で職員証を提示してください。&#10;図：本を選ぶ→受付→貸出"></textarea></label>
+<small>1行目がタイトル、2行目からが本文になります。</small>
 <label class="check"><input type="checkbox" id="sheetBlank">上部25％を空ける</label>
-<button id="download" class="primary" disabled>A4縦のPNGを保存</button>
+<button id="download" class="primary" disabled>完成した広報を画像で保存</button>
 <p id="sheetNote" role="status"></p>
 </div>
 <img id="sheet" hidden alt="印刷イメージ">
@@ -549,7 +557,7 @@ ${sheetFormat}
 
 指定した描画区間の最新版から、実際に印刷する見出し・本文・数字と単位・図解内のラベル・出典を抜き出し、その全文を画像生成への指示に直接含めてください。区間名だけを渡すと本文が欠けます。原稿が見つからなければ生成前にその区間の再掲を依頼してください。
 まず白地に濃紺の日本語本文を段落ごとに配置し、見出しと図解を組みます。確定原稿の数値、ラベル、比較の対応を守ってください。本文と図表に使用可能な面積の9割以上を使い、共通デザインの色・書体を適用します。動物は余白がある場合に限り小さな挿絵を1点まで。紙面の外枠、ページ番号、編集指示、架空の数字や連絡先は加えません。
-生成後、確認できる範囲で本文・数字・図解を照合してください。欠落や文字化けがある場合、または照合できない場合は、状況を一言伝え、同じ返答で次の形式の確定原稿をコードブロックで返してください。追加の画像生成は利用者の指示を待ちます。最後に「院内広報メーカーの『原稿からPNG』に貼り付けてください」と案内してください。
+生成後、確認できる範囲で本文・数字・図解を照合してください。欠落や文字化けがある場合、または照合できない場合は、状況を一言伝え、同じ返答で次の形式の確定原稿をコードブロックで返してください。追加の画像生成は利用者の指示を待ちます。最後に「院内広報メーカーで『文章を貼り付けて広報を作る』を押し、上の文章を貼り付けてください」と案内してください。
 `+sheetFormat;
 })();
 
@@ -801,7 +809,7 @@ function drawPage(){
   blocks.length=0;
   const raw=$('copyBody').value.trim();
   if(!raw){
-    $('sheetNote').textContent='1枚分の原稿を貼り付けると、ここに仕上がりが表示されます。';
+    $('sheetNote').textContent='貼り付けると、A4縦の仕上がりを確認できます。';
     return;
   }
   if(raw.length>5000){
@@ -869,7 +877,7 @@ function drawPage(){
   sheet.toBlob(blob=>{
     if(current!==previewRevision) return;
     if(!blob){
-      $('sheetNote').textContent='PNGを作れませんでした。もう一度貼り付けてください。';
+      $('sheetNote').textContent='画像を作れませんでした。もう一度貼り付けてください。';
       return;
     }
     previewUrl=URL.createObjectURL(blob);
@@ -905,7 +913,7 @@ $('sheetBlank').onchange=drawPage;
 $('recover').onclick=()=>{
   const text='この会話の最新の確定原稿のうち、描画区間'+selectedPage+'だけを、院内広報メーカーで組版するために再掲してください。画像生成は不要です。原稿が見つからない場合は原稿の再掲を依頼してください。見出し、本文、数字、単位、出典、表の値を正確に保持し、編集メモ・イラストの説明を除いて、次の書式でプレーンテキストのコードブロックを1つだけ返してください。\n'+sheetFormat;
   copyInstruction($('recover'),text,()=>{
-    $('recoverNote').textContent='コピーしました。原稿を作った会話に送信し、返ってきた文章を下に貼り付けてください。';
+    $('recoverNote').textContent='依頼文をコピーしました。先ほどのChatGPTの会話に貼り付けて送信し、返ってきた文章を下の欄に貼り付けてください。';
   });
 };
 $('download').onclick=()=>{
