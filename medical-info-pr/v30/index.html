@@ -437,15 +437,9 @@ A4縦1枚につき日本語本文は目安300〜500字、上部25％を空ける
 ■ 16. 動物キャラクター
 ==================================================
 
-院内広報ではあまり見かけない、珍しい動物・少し珍しい動物を積極的に使用してください。
-
-候補例：
-ハシビロコウ、センザンコウ、オカピ、ウォンバット、カモノハシ、テンレック、ビントロング、ミナミコアリクイ、ハリモグラ、サイガ、アカハナグマ、マヌルネコ、ヤブイヌ、アードウルフ、サーバル、ジェネット、ラーテル、コビトカバ、バク、マーラ、クオッカ、カカポ、キーウィ、ヘビクイワシ、アイアイ、ワオキツネザル、シファカ、タスマニアデビル、ツチブタ、アルマジロ、オオミミギツネ、フクロアリクイ、カコミスル、ケープハイラックス、プロングホーン、ヒクイドリ、クスクス、ジャコウネコ、スナネコ、ミナミジサイチョウ、ムササビ、アメリカバクなど。
-
-ハシビロコウを定番キャラクターとして固定しないでください。
-候補の中から偏りなく選び、複数区間では可能な限り異なる動物を使用してください。同じ動物を何度も繰り返さないでください。
-
-基本は1枚につき1～3体程度。キャラクターは主役ではなく誌面のアクセント兼説明補助です。
+今回の動物は院内広報メーカーで抽選済みです。各描画区間の配置指示に、次の動物名と記事に合う動作を明記してください。修正・再生成でも同じ割り当てを使い、過去の広報の動物や別の種類に置き換えないでください。
+${data.animals.map((name,index)=>'描画区間'+(index+1)+'：'+name).join('\n')}
+各ページに割り当てた動物だけを1体、誌面のアクセントとして添えてください。
 
 ==================================================
 ■ 17. 動物の画風
@@ -543,6 +537,47 @@ const fields = ['theme','audience','sources','supplement','mustInclude','interna
 
 const storageKey = 'koho_v28_form';
 let pages = 2;
+// Draw without replacement. Keep only species names between visits.
+const species = [
+  'ハシビロコウ', 'センザンコウ', 'オカピ', 'ウォンバット', 'カモノハシ',
+  'テンレック', 'ビントロング', 'ミナミコアリクイ', 'ハリモグラ', 'サイガ',
+  'アカハナグマ', 'マヌルネコ', 'ヤブイヌ', 'アードウルフ', 'サーバル',
+  'ジェネット', 'ラーテル', 'コビトカバ', 'マーラ', 'クオッカ',
+  'カカポ', 'キーウィ', 'ヘビクイワシ', 'アイアイ', 'ワオキツネザル',
+  'シファカ', 'タスマニアデビル', 'ツチブタ', 'アルマジロ', 'オオミミギツネ',
+  'フクロアリクイ', 'カコミスル', 'ケープハイラックス', 'プロングホーン', 'ヒクイドリ',
+  'クスクス', 'ジャコウネコ', 'スナネコ', 'ミナミジサイチョウ', 'ムササビ',
+  'アメリカバク'
+];
+const rotationKey='koho_animal_rotation_v1';
+let recentSpecies=[];
+let pageAnimals=[];
+function drawAnimals(count){
+  try {
+    const saved=JSON.parse(localStorage.getItem(rotationKey));
+    if(Array.isArray(saved)) recentSpecies=[...new Set(saved.filter(name=>species.includes(name)))];
+  } catch {
+    // Storage may be unavailable on shared computers.
+  }
+  const result=[];
+  while(result.length<count){
+    if(recentSpecies.length===species.length) recentSpecies=recentSpecies.slice(-12);
+    const options=species.filter(name=>!recentSpecies.includes(name));
+    const selected=options[Math.floor(Math.random()*options.length)];
+    recentSpecies.push(selected);
+    result.push(selected);
+  }
+  try {
+    localStorage.setItem(rotationKey,JSON.stringify(recentSpecies));
+  } catch {
+    // Continue with this tab's rotation.
+  }
+  return result;
+}
+function draftPrompt(){
+  if(!pageAnimals.length) pageAnimals=drawAnimals(pages);
+  return buildMasterPrompt({...readForm(),animals:pageAnimals});
+}
 let started = false;
 let revision = 0;
 
@@ -597,6 +632,7 @@ function show(index){
   window.scrollTo(0,0);
 }
 function edited(){
+  pageAnimals=[];
   revision++;
   if(started){
     started=false;
@@ -641,7 +677,7 @@ $('entry').onsubmit=event=>{
     show(1);
     return;
   }
-  copyInstruction($('start'),buildMasterPrompt(readForm()),()=>{
+  copyInstruction($('start'),draftPrompt(),()=>{
     started=true;
     buildPages();
     show(1);
@@ -700,7 +736,7 @@ async function copyInstruction(button,text,success){
 }
 $('cancelManual').onclick=()=>closeDialog('manual');
 $('draft').onclick=()=>{
-  copyInstruction($('draft'),buildMasterPrompt(readForm()),()=>{
+  copyInstruction($('draft'),draftPrompt(),()=>{
     $('status').textContent='原稿の指示をもう一度コピーしました。';
   });
 };
@@ -708,7 +744,7 @@ function imagePrompt(n){
   const layout=n===1 && $('reserve').checked
     ? '上部約25％はヘッダー用の完全な白紙とし、文字・線・背景色・装飾を一切置かないでください。'
     : '上部の予約空白を作らず、通常の余白で開始してください。';
-  return '# 今回仕上げる誌面\n描画区間'+n+'の内容だけでA4縦1ページを完成させてください。\n'+layout+'\n\n'+RENDER_PROMPT;
+  return '# 今回仕上げる誌面\n描画区間'+n+'の内容だけでA4縦1ページを完成させてください。\n'+layout+'\nこのページの指定動物は「'+pageAnimals[n-1]+'」です。指定した種類を1体だけ、記事に合う動作で描いてください。\n\n'+RENDER_PROMPT;
 }
 function buildPages(){
   $('pages').replaceChildren();
