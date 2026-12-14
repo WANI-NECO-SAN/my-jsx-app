@@ -1248,11 +1248,10 @@ footer b{font-size:12px !important}
 
           <section class="wizard-step" data-panel="2" aria-labelledby="step2-title">
             <div class="panel-head"><div><span>STEP 2</span><h3 id="step2-title">広報を作る</h3></div></div>
-            <p class="number-intro">①から順番に押して、<strong>同じChatGPTの会話</strong>に貼り付けてください。</p>
+            <p class="number-intro">①から順番に押して、<strong>同じChatGPTの会話</strong>に貼り付けて送信してください。<br>ChatGPTの作成が終わったら、次の番号を押してください。</p>
             <div class="number-open"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="btn btn-soft">ChatGPTを開く <b>↗</b></a></div>
             <div class="number-flow" id="manualPageButtons" role="group" aria-label="広報を作る順番"></div>
             <p class="number-status" id="numberStatus" role="status" aria-live="polite"></p>
-            <p class="number-finish">画像ができたら、ChatGPTで保存してください。</p>
             <details class="prompt-details" id="manualMasterDetails"><summary>コピーできないとき</summary><pre id="masterPreview"></pre></details>
             <div class="panel-actions secondary-only"><button class="text-btn" type="button" data-step-back="1">入力に戻る</button></div>
           </section>
@@ -1847,7 +1846,7 @@ Python、Pillow、matplotlib、HTML/CSS、SVG、PowerPointなどで完成誌面�
         if(copied){
           b.classList.add('copied');
           b.querySelector('.number-copy').textContent='✓ コピー済み';
-          $('numberStatus').textContent=digits[p]+' コピーしました。ChatGPTに貼り付けてください。';
+          $('numberStatus').textContent=digits[p]+' コピーしました。ChatGPTに貼り付けて送信してください。';
           $('manualMasterDetails').open=false;
         }else{
           $('manualMasterDetails').open=true;
