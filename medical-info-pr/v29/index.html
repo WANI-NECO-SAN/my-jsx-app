@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>院内広報メーカー v29</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.55 "Yu Gothic UI","Hiragino Sans",sans-serif;color:#232443;background:#f4f4fc;--accent:#6041cd;--line:#dadbeb}
+body,h1,h2,p{margin:0}
+header,.row,nav,.actions,.page{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:white;padding:13px max(4%,(100% - 1120px)/2);border-bottom:1px solid var(--line)}
+header strong{font-size:20px}
+.logo{background:linear-gradient(130deg,#7147ff,#e04aa4);color:white;padding:2px 9px;border-radius:11px;font-size:21px}
+small,.hint{color:#595d77;font-size:14px}
+main{width:min(1120px,94%);margin:20px auto}
+nav{gap:6px;margin-bottom:14px}
+button,a,select{border:1px solid var(--line);border-radius:11px;padding:10px 16px;font:inherit;font-weight:600;color:#493498;background:white;cursor:pointer;text-decoration:none}
+button:hover:enabled,a:hover{box-shadow:0 0 0 2px #bbaaf7}
+button:disabled{cursor:default;opacity:.55}
+nav button{flex:1;text-align:left;white-space:nowrap}
+nav b{display:inline-grid;place-items:center;border-radius:50%;width:27px;height:27px;background:#eeeaff;color:#5235b1;margin-right:10px}
+nav [aria-current],.primary{color:white;background:var(--accent);border-color:var(--accent)}
+section,dialog{padding:clamp(16px,2vw,30px);border-radius:20px;border:1px solid var(--line);background:white;box-shadow:0 9px 28px #39366209}
+h1,h2{font-size:23px;line-height:1.4}
+.row{justify-content:space-between}
+.notice,#summary,.box{background:#f5f3ff;padding:12px 16px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.notice{background:#fff8e8;color:#624614;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.full{grid-column:1/-1}
+dialog:not([open]){display:none}
+label,legend{font-weight:600;font-size:15px}
+label small{font-weight:400}
+input:not([type=checkbox]),textarea,select{display:block;width:100%;border:1px solid #cacbdd;border-radius:9px;font:inherit;font-size:16px;font-weight:400;color:inherit;background:white;padding:9px 12px;margin-top:4px}
+textarea{resize:vertical;min-height:66px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);vertical-align:middle;flex-shrink:0}
+fieldset{min-width:0;margin:0;border:0;padding:0}
+#pills{display:flex;gap:6px;margin-top:4px}
+#pills button{flex:1;padding:9px 0}
+[aria-pressed=true]{color:white;background:var(--accent)}
+.actions{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+.actions .primary{margin-left:auto}
+.check{display:flex;align-items:flex-start;gap:8px;padding:10px 0;cursor:pointer}
+:focus-visible{outline:3px solid #9b6afa;outline-offset:3px}
+ol{line-height:1.9;padding-left:24px}
+details{margin:14px 0}
+summary{cursor:pointer;color:#5034aa;font-weight:600}
+.page{padding:14px;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.page label{margin-left:auto}
+.done{background:#edf9f6;color:#14624e}
+progress{width:100%;accent-color:#198367}
+dialog{width:min(520px,94%);color:inherit;max-height:92vh}
+dialog::backdrop{background:#17153a70}
+.paper{width:min(330px,100%);margin:15px auto;border:1px solid #dbdcec;box-shadow:0 7px 20px #29205316;padding:18px;font-size:14px;background:white}
+.paper h2{color:#3d3689;font-size:21px}
+.paper p{margin:12px 0}
+.paper strong{color:#006d66}
+#blank{height:105px;display:grid;place-items:center;border:1px dashed #aaa;color:#666;margin-bottom:12px}
+#feedback:not(:empty){position:sticky;top:6px;background:#30295d;color:white;border-radius:10px;padding:12px;margin:8px 0;z-index:2}
+[hidden]{display:none!important}
+@media(max-width:680px){
+ main{margin-top:10px}
+ nav{gap:4px}
+ nav button{font-size:13px;text-align:center;padding:7px 0}
+ nav b{display:grid;margin:0 auto 3px}
+ .grid{grid-template-columns:1fr}
+ .actions .primary,.page button{width:100%}
+ .page label{margin:0}
+ .page{gap:6px}
+ h1,h2{font-size:20px}
+ header strong{font-size:17px}
+ .row{gap:8px}
+ button,a{padding:10px 12px}
+}
+
+#mode{display:flex;gap:4px;margin-left:auto;background:#f0eef9;border-radius:14px;padding:4px}
+#mode button{border:0;background:transparent;color:#42386a;padding:8px 15px}
+#mode [aria-pressed=true]{background:white;box-shadow:0 2px 6px #28195324;color:#4a28ab}
+.easy main{max-width:940px}
+.easy,.easy label,.easy legend,.easy input:not([type=checkbox]),.easy textarea,.easy small,.easy .hint,.easy .notice{font-size:18px}
+.easy h1,.easy h2{font-size:clamp(23px,3vw,30px)}
+.easy button,.easy a{min-height:52px}
+.easy button:disabled{opacity:1;background:#f3f3f7;color:#64627a;border-color:#dddde7}
+.easy .primary:enabled{box-shadow:0 4px 10px #432ca320;padding-inline:24px}
+.easy .grid{display:block}
+.easy .grid label{display:block;margin-top:12px}
+.easy .grid input,.easy .grid textarea{border-color:#aaa6c3}
+.easy .check{align-items:center}
+.easy input[type=checkbox]{width:25px;height:25px}
+.easy .notice{padding:8px 14px;font-size:16px}
+.easy .actions{gap:10px}
+.easy .actions #clear{font-size:16px}
+.easy .actions .primary{min-width:200px}
+.easy .page{border-width:2px}
+.easy .page.next{border-color:#8669dc;background:#faf8ff}
+.easy .page.next button{background:#6041cd;color:white}
+.easy #pills{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.easy #pills button{display:grid;gap:5px;justify-items:center}
+.easy #pills button:before{content:"";width:24px;height:32px;background:linear-gradient(#c0afea 0 0) 4px 6px/16px 4px no-repeat,repeating-linear-gradient(#fff 0 4px,#ded9ee 4px 6px);border:2px solid #a397d0;border-radius:3px;box-shadow:var(--sheets,none);margin:5px}
+.easy #pills button:nth-child(2):before{--sheets:4px 3px white,5px 4px #a397d0}
+.easy #pills button:nth-child(n+3):before{--sheets:4px 3px white,5px 4px #a397d0,8px 6px white,9px 7px #a397d0}
+.easy #pills button:after{content:attr(data-caption);font-size:16px}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.choices button{flex:1 1 155px;background:#faf9ff;border:2px solid #dcd6f4;color:#362869}
+.choices [aria-pressed=true]{background:#eee8ff;border-color:#6041cd}
+.choices [aria-pressed=true]:before{content:"✓ "}
+.guide{display:flex;align-items:center;gap:14px;margin:12px 0 18px}
+.guide span{display:grid;justify-items:center;flex-shrink:0;font-size:15px;font-weight:bold;color:#50418a}
+.guide span:before{content:"👩‍🏫";font-size:36px;line-height:1.3}
+.guide p{background:#f0edff;padding:14px 18px;border-radius:3px 16px 16px 16px}
+#question{font-weight:700;color:#5b399e}
+body:not(.easy) .simple,.easy .normal{display:none!important}
+.instructions{margin:16px 0}
+.instructions li{padding:5px 0}
+.demo{display:flex;align-items:center;gap:12px;padding:10px;background:#f5f7fb;border-radius:12px;flex-wrap:wrap;margin:10px 0}
+.demo span{background:white;padding:8px 12px;border:1px solid #aaa7bb;border-radius:10px}
+.demo b{background:#30295d;color:white;border-radius:50%;display:inline-grid;place-items:center;width:36px;height:36px}
+#extra summary{padding:8px}
+#summary{font-weight:600}
+#feedback:not(:empty){position:static}
+@media(max-width:700px){
+ header{gap:6px;justify-content:center;padding:8px}
+ #mode{margin:auto}
+ .easy nav button{font-size:15px;padding:5px 1px}
+ .easy .actions .primary{order:-1;width:100%}
+ .easy .actions button{flex-grow:1}
+ .easy #pills{gap:6px}
+ .easy #pills button:after{font-size:14px}
+ .guide{gap:6px}
+ .guide p{padding:10px}
+ .guide span{font-size:13px}
+ .easy .choices button{flex:1 1 125px;padding:8px}
+ .easy .notice{font-size:16px}
+ .easy #draft,.easy #chat{width:100%;text-align:center}
+ .easy .page label{display:flex}
+}
+.easy #mode button{min-height:44px;font-size:16px;padding:8px 10px}
+.easy #q2 small{display:block;margin-top:10px}
+.easy #q3 textarea{min-height:100px}
+.easy .grid>*{min-width:0}
+#tip{font-size:inherit}
+@media(max-width:370px){.easy nav button{font-size:13px}.easy #mode button{font-size:15px}.easy .choices button{flex-basis:100%}}
+</style>
+<body class="easy">
+<header><span class="logo" aria-hidden="true">✦</span><strong>院内広報メーカー</strong><small>v29</small><div id="mode" role="group" aria-label="入力方法"><button id="simpleMode" aria-pressed="true">かんたんモード</button><button id="normalMode" aria-pressed="false">通常モード</button></div></header>
+<main>
+<nav aria-label="作成手順">
+<button><b>1</b>内容入力</button><button disabled><b>2</b>原稿作成</button><button disabled><b>3</b>原稿確認</button><button disabled><b>4</b>画像作成</button>
+</nav>
+<div id="summary" hidden></div>
+<div id="feedback" role="status"></div>
+<section>
+<div class="row normal"><h1 tabindex="-1">広報の内容を入力</h1><div class="row"><button id="importOld" hidden>v27の入力を読込</button><button id="example">入力例を試す</button><button id="preview">誌面見本</button></div></div>
+<p class="hint normal">テーマだけで始められます。次の画面で指示文をコピーし、ChatGPTで原稿と画像を作ります。</p>
+<div class="simple"><div id="question"></div><h1 id="ask" tabindex="-1"></h1><div class="guide simple"><span>ミランダ先生</span><p><strong id="tip" style="font-weight:400"></strong></p></div></div>
+<form id="entry" autocomplete="off" novalidate>
+<div class="grid">
+<div id="q0"><div class="simple choices" id="topics"></div><label>お知らせの内容 <small>必須</small><input id="theme" required placeholder="例：図書室の使い方"></label></div>
+<div id="q1"><div class="simple choices" id="readers"></div><label>読む人<input id="audience" value="全職員"></label></div>
+<div id="q2" class="full"><fieldset><legend>A4用紙の枚数（たて）</legend><div id="pills"></div><small id="estimate"></small></fieldset>
+<label class="check"><input type="checkbox" id="reserve" checked>あとで病院名などを入れるため、1枚目の上の4分の1を空ける</label>
+<button type="button" class="simple" id="showPaper">見本を見る</button></div>
+<div class="full" id="q3"><label>伝えたいこと（あれば）<textarea id="mustInclude" rows="2" placeholder="例：会議を中止したときの予約取消手順"></textarea></label>
+<details id="extra"><summary>くわしい内容や参考にした資料を入れる</summary>
+<label class="full">参考にした文章やホームページのアドレス <small>複数ある場合は改行</small><textarea id="sources" rows="2" placeholder="公開URLや、共有できる資料の抜粋"></textarea></label><label>お知らせを作る理由<textarea id="supplement" rows="2" placeholder="例：予約の重複を減らしたい"></textarea></label><label>病院の決まりや問い合わせ先<textarea id="internal" rows="2" placeholder="例：発行部署は医療情報室"></textarea></label></details></div>
+</div>
+<p class="notice" id="privacy">ここに書いた内容は、あとでChatGPTに送ります。患者さんや職員の名前、患者番号、病院の外に出せない情報は書かないでください。</p>
+<div id="preferences"><label class="check"><input type="checkbox" id="save"><span>この端末に入力内容を保存する<br><small>みんなで使うパソコンではチェックを外してください。作業の進み具合は画面を閉じると消えます。</small></span></label></div>
+<div class="actions"><button type="button" id="prevQuestion">← 前の質問</button><button type="button" id="clear">入力をクリア</button><button type="submit" id="forward" class="primary">次の質問へ →</button></div>
+</form>
+</section>
+<section hidden>
+<h2 tabindex="-1">ChatGPTに文章を作ってもらう</h2><div class="guide simple"><span>ミランダ先生</span><p>まず、紫のボタンを押しましょう。ChatGPTへのお願いが、貼り付けられるようになります。</p></div>
+<ol class="normal"><li>下のボタンで原稿作成用の指示文をコピーします。</li><li>ChatGPTの新しい会話に貼り付けて送信します。</li><li>原稿ができたら、この画面に戻って「原稿確認へ」を押します。</li></ol>
+<div class="row" style="justify-content:flex-start"><button class="primary" id="draft">原稿の指示文をコピー</button><a id="chat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPTを開く ↗</a></div>
+<div id="how" class="simple instructions">
+<ol><li>「ChatGPTを開く」を押すと、別の画面が開きます。この画面は開いたままにします。</li>
+<li>文字を入れるところで、パソコンなら右クリック、スマホなら長押しします。「貼り付け」または「ペースト」を選びます。
+<div class="demo" aria-label="貼り付けの例"><span>文字を入れるところ</span> → <span>貼り付け</span></div></li>
+<li>長い文章が入ったら、上向きの矢印を押して送ります。
+<div class="demo"><span>お願いの文章…</span> → <b>↑</b> 送る</div></li>
+<li>返事が終わったら「院内広報メーカー」の画面に戻り、下の「文章を確認する」を押します。</li></ol></div>
+<p class="box">画像作成まで同じ会話を使います。すでに作成を始めた場合は、開いている会話に戻ってください。</p>
+<div class="actions"><button data-back="0">入力に戻る</button><button class="primary" id="review" disabled>原稿確認へ →</button></div>
+</section>
+<section hidden>
+<h2 tabindex="-1">文章を確認しましょう</h2><div class="guide simple"><span>ミランダ先生</span><p>ChatGPTが作った文章を読みましょう。まちがいがあったら、同じ会話で「ここを直してください」と伝えます。</p></div>
+<p class="box normal">ChatGPTの原稿と参考資料を見比べてください。修正したい箇所は同じ会話で伝え、修正後の原稿を確認します。</p>
+<label class="check"><input type="checkbox">日にちや数字を確認しました（なければ、そのままチェック）</label>
+<label class="check"><input type="checkbox">病院の決まりや問い合わせ先を確認しました（なければ、そのままチェック）</label>
+<label class="check"><input type="checkbox">全部の文章を読み、名前や患者番号が入っていないことを確認しました</label>
+<details><summary>修正の頼み方</summary><p class="box">「受付時間を17時までに修正してください。修正後の全文と各ページの描画区間を再提示し、画像生成は待ってください。」</p></details>
+<div class="actions"><button data-back="1">原稿作成に戻る</button><button id="approve" class="primary" disabled>確認を終えて画像作成へ →</button></div>
+</section>
+<section hidden>
+<h2 tabindex="-1">お知らせを1枚ずつ作ります</h2><div class="guide simple"><span>ミランダ先生</span><p>紫のボタンを押して、さっきのChatGPTの会話に貼り付け、矢印で送ります。画像ができたら、文字を確かめて保存します。</p></div>
+<details class="simple" open><summary>画像の保存のしかた</summary><div class="demo"><span>できた画像を開く</span> → <span>↓ 保存・ダウンロード</span></div><p>スマホでは共有ボタンから「画像を保存」を選べることもあります。保存できたら、この画面に戻ってチェックを入れましょう。</p></details>
+<p class="box normal">指示文を原稿と同じChatGPTの会話に送信します。画像の文字や数字を原稿と照合し、画像を保存したらチェックしてください。</p>
+<strong id="count" aria-live="polite"></strong><progress id="meter" aria-label="保存済みページ数"></progress>
+<div id="pages"></div>
+<p id="complete" class="box done" hidden>すべての画像を保存しました。ページ順と印刷時の読みやすさを確認してください。</p>
+<div class="actions"><button data-back="2">原稿確認に戻る</button><button id="again">新しい広報を作る</button></div>
+</section>
+<dialog id="sample">
+<div class="row"><h2>誌面の構成例</h2><button id="closeSample">閉じる</button></div>
+<div class="paper"><div id="blank">ヘッダー用の余白</div><small>全職員向け　施設利用のお知らせ</small><h2>会議室を使う予定が<br>変わったら？</h2><p>空いた時間をほかの部署も利用できるよう、予約の変更をお願いします。</p><strong>日時を変更するとき</strong><p>予約一覧で会議室を選び、新しい日時を登録します。</p><strong>会議を取りやめるとき</strong><p>予約を取り消し、一覧で空き状況を確認します。</p><hr><small>お問い合わせ　総務課（架空の例）</small></div>
+<p class="hint" id="layout"></p>
+</dialog>
+<dialog id="exampleDialog"><h2>入力例を選択</h2><p>選ぶと現在の原稿情報と進捗を置き換えます。</p><div class="actions"><button id="room">会議室の予約</button><button id="library">図書室の利用</button><button id="cancel">キャンセル</button></div></dialog>
+<dialog id="manual"><h2>手動でコピー</h2><p>下の文章をすべて選んでコピーします。パソコンでは Ctrl＋A のあと Ctrl＋C、スマホでは長押しして「すべて選択」→「コピー」を押します。</p><textarea readonly rows="9" aria-label="指示文" id="manualText"></textarea><div class="actions"><button id="cancelManual">戻る</button><button class="primary" id="copied">コピーしました</button></div></dialog>
+</main>
+
+  <script>
+(function(){
+  const safe = (v, fallback='（なし）') => String(v || '').trim() || fallback;
+
+  window.buildMasterPrompt = function(data){
+return `# 医療情報室広報 制作MASTER
+## 調査・編集・分割専用｜院内広報 汎用完全版
+
+【今回の入力】
+
+テーマ：
+${safe(data.theme,'（未入力）')}
+
+URL・参考資料：
+${safe(data.sources)}
+
+広報を作る目的：
+${safe(data.supplement)}
+
+特に入れたい内容：
+${safe(data.mustInclude)}
+
+対象者：
+${safe(data.audience,'全職員')}
+
+総ページ数：
+${safe(data.pages,'2')}ページ
+
+1ページ目のレイアウト：
+${data.reserve ? "ヘッダー用に上部25％を空け、残り75％に収まる分量にする" : "通常の余白で全面を使う"}
+
+院内固有情報：
+${safe(data.internal)}
+
+==================================================
+■ 1. あなたの役割
+
+今回の対象者を最優先し、以下の職員向けの表現や例は読み手に合わせて調整してください。小学生には短い文と身近な例を使い、難しい言葉は言い換えてください。患者さんには受診や日常生活で役立つ内容を選んでください。
+==================================================
+
+あなたは、病院の医療情報室が発行する院内広報の
+・調査担当
+・編集者
+・医療情報の解説者
+・情報設計者
+です。
+
+資料を要約して並べるのではなく、
+「職員が思わず目を止め、読んだあとに1つでも新しいことを知り、自分の仕事とのつながりまで理解できる」
+院内広報に編集してください。
+
+議事録・報告書・会議資料・研修スライド・行政文書・事務連絡の形式は避けてください。
+正確さは保ちながら、院内で気軽に読みたくなる情報誌として仕上げてください。
+
+【院内広報としての最優先ルール】
+調査は裏側の作業です。誌面には「調査した結果」を載せ、作成者側のTODO・確認作業・宿題は載せないでください。
+「院内で次に見てみたい項目」「確認したいこと」「次に確認すること」「今後調べたいこと」「今後の課題」「照らし合わせたい」「未確認事項」など、会議資料や業務改善メモのような見出し・文章は禁止です。
+
+読者に見せるのは、
+・何が起きているのか
+・どこが面白い／意外なのか
+・自分たちの仕事とどう関係するのか
+・知っておくと何が分かりやすくなるのか
+です。
+
+各ページは「職員が休憩中でも読める院内広報誌」として成立させてください。
+作成者・担当部署への宿題ではなく、読者に向けた記事にしてください。
+
+==================================================
+■ 2. 広報全体で最初に決めること
+==================================================
+
+最初に「この広報を読んだ職員に、何を一番知って帰ってほしいか」を1文で決めてください。
+これを広報全体の中心メッセージとします。
+
+中心メッセージは、漠然とした精神論・一般論・きれいなだけの結論にはしないでください。
+可能な限り「何が」「どのくらい」「何と比べて」「何が違う」「それが何を意味する」まで具体化してください。
+
+==================================================
+■ 3. 総ページ数の意味
+==================================================
+
+総ページ数は、「1本の院内広報記事を何枚のA4誌面に分けて掲載するか」を示す数です。
+同じテーマの別案数として扱わないでください。
+
+まず広報全体を1本の記事として最後まで完成させ、その後、指定された総ページ数に分割してください。
+各区間を独立したポスターとして作らないでください。
+
+広報全体で、導入は1回、中心メッセージは1つ、最終的なまとめは最後の区間だけにしてください。
+各区間ごとに「導入 → 結論 → まとめ」を繰り返さないでください。
+
+==================================================
+■ 4. 調査
+==================================================
+
+URL・参考資料がある場合は実際に確認してください。
+可能な限り、官公庁、公式サイト、法令、通知、ガイドライン、公的機関、原著など一次情報を優先してください。
+
+数字を使う場合は、何の数字か、対象、時点、分母、全国値か地域値か、施設単位か利用件数かを確認してください。
+数値は単独で載せず、比較できる場合は比較してください。
+
+==================================================
+■ 5. 数字の扱い
+==================================================
+
+数字があるテーマでは、できるだけ具体的な数字を使用してください。
+ただし数字を並べるだけでは広報になりません。
+
+数字 → 比較 → 読み取り → 意味
+まで整理してください。
+
+当院の正確な数値がある場合は、全国・地域・当院を比較し、「当院は今どの位置にいるのか」「その違いが職員にとって何を意味するのか」を読者向けに示してください。
+当院データがない場合は架空の数値を作らないでください。ただし、その不足を「院内で見てみたい数字」「次に確認したい項目」「未確認」といった作成者向けTODOとして誌面に載せることも禁止です。
+確認できた公開情報だけで記事を成立させ、当院について断定できない部分は無理に埋めず、読者に役立つ一般的な意味・制度の違い・業務とのつながりへ置き換えてください。
+
+==================================================
+■ 6. 読者にとっての「だから何？」
+==================================================
+
+制度・数字・ニュースを紹介して終わらないでください。
+必要に応じて「この数字から何が分かるのか」「私たちの仕事とどうつながるのか」「知っていると現場で何が分かりやすくなるのか」まで進めてください。
+「当院では次に何を調べるか」「誰が何を確認するか」という内部タスクには進めないでください。
+
+テーマに関係のない行動目標を無理に作らないでください。
+セキュリティなら日常業務の注意点、医療DXなら導入だけでなく実利用や連携、制度改正なら現場で何が変わるか、PC機能やショートカットなら明日から何が楽になるか、システム更新なら変更点と現場への影響、というようにテーマに応じて意味づけを変えてください。
+
+==================================================
+■ 7. 「知る・学ぶ」を残す
+==================================================
+
+読み終えた職員が「へえ、そうだったのか」「これは覚えておこう」「自分の仕事ではこう関係するのか」と思える内容を1つ以上入れてください。
+
+最終部分では単なる精神論ではなく、今回知ってほしいこと、覚えておくと役立つこと、自分たちの業務とのつながりを短く整理してください。
+
+==================================================
+■ 8. 文章の書き方
+==================================================
+
+院内広報として自然で読みやすい日本語にしてください。
+短文を並べただけの報告書調にせず、必要に応じて接続語を使い、文章に自然な流れを作ってください。
+
+見出しは「少し気になる」「先を読みたくなる」「内容がひと目で分かる」表現を優先してください。
+ただし煽りすぎたり軽すぎたりせず、病院の院内広報としての信頼感は維持してください。
+
+==================================================
+■ 9. 使用しない文章表現
+==================================================
+
+AIが多用しやすい不自然・回りくどい言い回しを避けてください。
+特に以下の形は使用しないでください。
+
+・文末を「〜ではありません。」で終える断定否定
+・「○○というわけではない」の丁寧否定形
+・「○○したわけではない」の丁寧否定形
+・「○○では判断できない」の丁寧否定形
+・「一概には言えない」の丁寧否定形
+・「必ずしも○○ではない」の丁寧否定形
+・「重要なのは○○です」を連発する
+・「〜することが重要です」を連発する
+・「〜と言えるでしょう」
+・「〜と考えられます」を不必要に連発する
+
+否定文で前置きするより、読者が知りたい事実・意味・違いを肯定形で直接書いてください。
+特に「Aではない。Bだ」という対比説明を避け、最初からBを主語にして説明してください。
+
+==================================================
+■ 10. 一般論で誌面を埋めない
+==================================================
+
+「DXは大切です」「みんなで協力しましょう」「一人ひとりの意識が重要です」「正しく利用しましょう」「よりよい医療につながります」「今後も取り組んでいきましょう」のような、どのテーマにも使える文章は原則として掲載しないでください。
+
+誌面が余った場合は一般論を足すのではなく、数字、具体例、比較、豆知識、注意点、実務で役立つ情報を追加してください。
+
+==================================================
+■ 11. 事実を作らない
+==================================================
+
+入力情報・URL・参考資料から確認できない内容を推測で作成しないでください。
+特に、病院名、施設名、担当者名、電話番号、内線、メールアドレス、住所、発行日、数値、順位、比較値、地図上の施設名、QRコード、導入状況、根拠のない評価を勝手に追加しないでください。
+
+「○○病院の近隣」と指定されても、院内固有情報に明記されていなければ、その病院を「当院」「発行元」として扱わないでください。
+
+==================================================
+■ 12. 地図・位置情報
+==================================================
+
+実在する病院・施設・地域の位置を、画像生成AIの推測で地図化しないでください。
+正確な位置情報や確認済み地図素材がない場合は、施設比較表、地域別一覧、距離を示さない概念図、近隣施設一覧などに置き換えてください。
+
+実在施設を、見た目を整えるために誤った位置・距離・方角へ配置してはいけません。
+
+==================================================
+■ 13. 指定ページ数に分割する
+==================================================
+
+完成した1本の記事を、指定された総ページ数と同じ数の「描画区間」に分割してください。
+
+【最初の区間】
+・広報全体の大タイトル
+・テーマへの入口
+・最も気になる事実
+・主要な数字や比較
+・続きを読みたくなる情報
+・ここでは最終まとめをしない
+
+【中間の区間】
+・前から続く具体情報
+・新しい数字や比較
+・深掘り
+・具体例
+・地域差
+・実務上の意味
+・ここでは最終まとめをしない
+
+【最後の区間】
+・さらに続く具体情報
+・当院との関係（確認できた事実の範囲のみ）
+・職員にとっての意味
+・実務で役立つポイント
+・今回知ってほしいこと
+・広報全体の最終まとめ
+
+最後の区間でも、担当部署への宿題・確認項目一覧・今後の調査予定にはしないでください。
+
+同じ大タイトル、同じ導入、同じグラフ、同じ数字を複数区間で繰り返さないでください。
+総ページ数が1の場合は、最初と最後の区間の役割を1枚にまとめてください。
+
+==================================================
+■ 14. 描画原稿の作り方
+==================================================
+
+各描画区間について、画像生成前に内容を完全に確定してください。
+各区間には、誌面用見出し、本文、掲載する数字、比較、図やグラフの内容、表の内容、短い読み取り、出典、使用する動物、動物の動作を具体的に記載してください。
+
+文章量はポスターのように少なすぎず、議事録のように多すぎない量にしてください。
+図解で分かるものは文章より図解を優先してください。
+
+表・棒グラフ・注釈・出典番号を大量に並べて「調査報告書」に見せないでください。
+比較表は本当に比較が必要なときだけ使用し、1ページに表を何個も置かないでください。
+見出し、短い本文、大きな数字、図解、ミニコラム、豆知識などを組み合わせ、誌面に読み物としてのリズムを作ってください。
+
+描画原稿を確定する前に、各見出しを次の基準で自己点検してください。
+「この見出しは全職員向けの院内広報に載っていて自然か？」
+会議資料・監査資料・調査メモに見える見出しなら、読者向けの広報見出しへ必ず書き換えてください。
+
+==================================================
+■ 15. 共通デザインDNA
+==================================================
+
+全区間共通のデザイン方針を確定してください。
+
+基本：
+・A4縦
+・白背景
+・濃紺を基本文字色
+・アクセントカラー1～2色
+・清潔感
+・親しみやすさ
+・現代的なエディトリアルデザイン
+・インフォグラフィック中心
+・大胆な見出し
+・大きな数字
+・細いデジタル罫線
+・適度な非対称配置
+・情報の強弱を明確にする
+
+「病院の広報だけれど、少し楽しい」と感じられる誌面にしてください。
+堅苦しい行政資料、PowerPoint研修スライド、角丸カードを大量に並べたWeb UIのようにはしないでください。
+
+==================================================
+■ 16. 動物キャラクター
+==================================================
+
+院内広報ではあまり見かけない、珍しい動物・少し珍しい動物を積極的に使用してください。
+
+候補例：
+ハシビロコウ、センザンコウ、オカピ、ウォンバット、カモノハシ、テンレック、ビントロング、ミナミコアリクイ、ハリモグラ、サイガ、アカハナグマ、マヌルネコ、ヤブイヌ、アードウルフ、サーバル、ジェネット、ラーテル、コビトカバ、バク、マーラ、クオッカ、カカポ、キーウィ、ヘビクイワシ、アイアイ、ワオキツネザル、シファカ、タスマニアデビル、ツチブタ、アルマジロ、オオミミギツネ、フクロアリクイ、カコミスル、ケープハイラックス、プロングホーン、ヒクイドリ、クスクス、ジャコウネコ、スナネコ、ミナミジサイチョウ、ムササビ、アメリカバクなど。
+
+ハシビロコウを定番キャラクターとして固定しないでください。
+候補の中から偏りなく選び、複数区間では可能な限り異なる動物を使用してください。同じ動物を何度も繰り返さないでください。
+
+基本は1枚につき1～3体程度。キャラクターは主役ではなく誌面のアクセント兼説明補助です。
+
+==================================================
+■ 17. 動物の画風
+==================================================
+
+手描き表現を使用してよいのは動物だけです。
+動物は「絵が好きな普通の人が、色鉛筆で一生懸命丁寧に描いた、少し不器用で温かみのある絵」にしてください。
+
+少し素人っぽく、線に軽い揺れ、色鉛筆の塗りに軽いムラがあり、綺麗すぎない。ただし落書きにはしないでください。
+
+PCを見る、タブレットを確認する、資料を読む、ルーペで調べる、メモを取る、指し棒で説明する、資料を比較する、考え込むなど、人間の仕事を彷彿させる動作にしてください。
+
+吹き出し・セリフは禁止です。
+文字、罫線、表、グラフ、地図、アイコン、PC、スマートフォンなどは、すべて精密なデジタル表現にしてください。
+
+==================================================
+■ 18. 描画区間の識別
+==================================================
+
+各描画区間は「描画区間1」「描画区間2」…と指定ページ数まで連番で識別してください。後続の画像生成指示では指定番号だけを使います。
+
+==================================================
+■ 19. MASTERの出力
+==================================================
+
+このMASTERでは画像を生成しないでください。
+
+以下を出力してください。
+
+【広報全体の中心メッセージ】
+
+【全体の編集方針】
+・今回一番伝えること
+・読者が新しく知れること
+・数字から読み取れること
+・当院との関係をどう扱うか
+
+【描画区間1】
+（画像生成にそのまま使える確定原稿）
+
+【描画区間2】
+（必要な場合）
+
+【描画区間3】
+（必要な場合）
+
+【描画区間4】
+（必要な場合）
+
+【描画区間5】
+（必要な場合）
+
+【描画区間6】
+（必要な場合）
+
+【共通デザインDNA】
+
+指定された総ページ数分の描画区間を作成したら終了してください。
+画像生成は行わないでください。
+
+==================================================
+■ 最後の案内
+==================================================
+
+このMASTERでは画像を生成しないでください。
+原稿・描画区間・共通デザインDNAまで確定したら、最後に必ず次の1文だけを付けて終了してください。
+
+「文章ができました。院内広報メーカーに戻って、手順3で内容を確かめましょう。直したいところはこの会話で教えてください。」
+
+`;
+  };
+
+  window.RENDER_PROMPT = `# 医療情報室広報 共通RENDER
+## 指定区間を1枚だけ画像化
+
+同じ会話で利用者が確認した最新版の原稿と共通デザインDNAを使用してください。
+
+==================================================
+■ 1. 今回生成する内容
+==================================================
+
+冒頭のページ指定に従って、指定された描画区間だけを新規画像として1枚生成してください。過去の生成順や生成状態で対象を変更しないでください。
+
+==================================================
+■ 2. 原稿は変更しない
+==================================================
+
+修正を反映した確定済みの誌面用原稿だけを使用してください。編集メモ・作成者のTODO・禁止表現（「〜ではありません。」等）・指示文を誌面に載せないでください。
+
+新しく、大タイトル、導入、まとめ、キャッチコピー、一般論、数字、病院名、連絡先、QRコードを勝手に追加しないでください。
+今回の区間が記事の途中なら、途中の内容としてそのまま描いてください。
+最終区間なら、MASTERで確定済みの最終まとめを使用してください。
+
+==================================================
+■ 3. 最初の区間かどうかでレイアウトを変える
+==================================================
+
+冒頭で指定した余白条件を適用してください。
+
+==================================================
+■ 4. 画像生成モデルへ渡す内容
+==================================================
+
+画像生成モデルへ渡すのは、今回選んだ1区間の確定原稿、共通デザインDNA、今回必要なレイアウト条件だけです。
+
+画像生成モデルには、総ページ数、区間番号、PAGE 1 / PAGE 2、1/2・2/3など、前ページ、次ページ、前半／後半、他の区間を知らせないでください。
+
+画像生成モデルから見れば「A4縦の院内広報画像を1枚制作する」だけの仕事です。
+
+==================================================
+■ 5. 新しい画像として生成
+==================================================
+
+今回の確定原稿から、新しいA4縦画像を1枚生成してください。
+前に生成した誌面画像から引き継ぐのは、画像そのものではなく、テキストで定義された共通デザインDNAだけです。
+
+==================================================
+■ 6. デザイン
+==================================================
+
+MASTERの共通デザインDNAを適用してください。
+
+基本：
+・A4縦
+・白背景
+・濃紺を基本文字色
+・アクセントカラー1～2色
+・エディトリアルデザイン
+・インフォグラフィック中心
+・大胆な見出し
+・大きな数字
+・細いデジタル罫線
+・適度な非対称配置
+
+PowerPointの研修スライドや、角丸カードを大量に並べたWeb UI風にはしないでください。
+
+実在施設の位置を示す地図を、画像生成AIの推測で作成しないでください。
+正確な地理情報が与えられていない場合は、比較表・一覧・概念図を使用してください。
+
+==================================================
+■ 7. 動物キャラクター
+==================================================
+
+MASTERで確定した動物と画風を使用してください。
+手描きなのは動物だけです。
+「絵が好きな普通の人が、色鉛筆で丁寧に描いた少し不器用な絵」にしてください。
+人間の仕事を彷彿させる動作にしてください。
+吹き出し・セリフは禁止です。
+
+文字、図表、地図、アイコンなど、動物以外はすべて精密なデジタル表現にしてください。
+
+==================================================
+■ 8. 画像生成時の固定指示
+==================================================
+
+CREATE EXACTLY ONE SINGLE FLAT PORTRAIT A4 CANVAS.
+RETURN EXACTLY ONE FINAL IMAGE.
+THE IMAGE CONTAINS EXACTLY ONE PHYSICAL SHEET.
+THERE IS ONLY ONE OUTER PAGE BOUNDARY.
+USE THE FULL WIDTH AS ONE UNIFIED EDITORIAL LAYOUT.
+DO NOT CREATE TWO SIDE-BY-SIDE SHEETS.
+DO NOT DIVIDE THE CANVAS INTO TWO PAGE AREAS.
+DO NOT ADD PAGE NUMBERS.
+DO NOT CREATE MULTIPLE DESIGN VARIATIONS.
+USE ONLY THE FINALIZED CONTENT FOR THIS IMAGE.
+DO NOT INVENT NEW FACTS, NUMBERS, LABELS, CONTACT INFORMATION OR COPY.
+
+==================================================
+■ 9. 完成画像の生成方法
+==================================================
+
+完成誌面は画像生成モデルで作成してください。
+Python、Pillow、matplotlib、HTML/CSS、SVG、PowerPointなどで完成誌面を描画しないでください。
+
+==================================================
+■ 10. 生成後
+==================================================
+
+指定された画像を1枚生成したら終了してください。ほかの区間は続けて生成しないでください。`;
+})();
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const steps = [...document.querySelectorAll('section')];
+const tabs = [...document.querySelectorAll('nav button')];
+const checks = [...steps[2].querySelectorAll('input')];
+const fields = ['theme','audience','sources','supplement','mustInclude','internal'];
+const savedPages = new Set();
+// Share the same opt-in draft with v28.
+const storageKey = 'koho_v28_form';
+let pages = 2;
+let stage = 0;
+let unlocked = 0;
+let revision = 0;
+let easy=true;
+let question=0;
+const questions=[
+  ['何のお知らせを作りますか？','下から1つ選ぶか、自分で書いてください。文章と画像は、あとでChatGPTに作ってもらいます。'],
+  ['誰に読んでもらいますか？','読む人に合わせて、言葉のむずかしさを変えます。選んだあとで、書き直すこともできます。'],
+  ['何枚のお知らせにしますか？','短いお知らせなら1枚、くわしく説明するときは2枚がおすすめです。'],
+  ['ほかに伝えたいことはありますか？','なければ何も書かずに「文章を作る準備へ」を押してください。']
+];
+const captions=['短く伝える','おすすめ','くわしく','','',''];
+const choices={theme:['パスワードの守り方','感染を防ぐ方法','新しい機器の紹介'],audience:['全職員','患者さん','新しく入った職員','小学生']};
+function syncChoices(key){
+  const host=$(key==='theme'?'topics':'readers');
+  [...host.children].forEach(button=>button.setAttribute('aria-pressed',button.textContent===$(key).value.trim()));
+}
+function setupChoices(key){
+  const host=$(key==='theme'?'topics':'readers');
+  for(const option of choices[key]){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=option;
+    button.onclick=()=>{
+      if($(key).value===option) return;
+      $(key).value=option;
+      $(key).dispatchEvent(new Event('input'));
+    };
+    host.append(button);
+  }
+}
+function draftLabel(){
+  const done=!$('review').disabled;
+  if(easy) return done?'✓ コピー済み・もう一度コピー':'お願いの文章をコピーする';
+  return done?'✓ コピー済み・もう一度コピー':'原稿の指示文をコピー';
+}
+function guideDraft(){
+  const ready=!$('review').disabled;
+  $('chat').hidden=easy && !ready;
+  $('how').hidden=!ready;
+  $('draft').textContent=draftLabel();
+  $('draft').classList.toggle('primary',!easy || !ready);
+  $('review').textContent=easy?'文章を確認する →':'原稿確認へ →';
+  $('chat').classList.toggle('primary',easy && ready);
+  steps[1].querySelector('.guide p').textContent=ready?'コピーできました。下の手順でChatGPTにお願いしましょう。':'まず、紫のボタンを押しましょう。ChatGPTへのお願いが、貼り付けられるようになります。';
+}
+function pageLabel(n,copied){
+  if(copied) return '✓ '+n+(easy?'枚目をもう一度コピー':'ページ目を再コピー');
+  return n+(easy?'枚目のお願いをコピー':'ページ目の指示文をコピー');
+}
+function refreshLabels(){
+  [...$('pages').children].forEach((row,i)=>{
+    const box=row.querySelector('input');
+    row.querySelector('button').textContent=pageLabel(i+1,!box.disabled);
+  });
+  guideDraft();
+  $('approve').textContent=easy?'画像を作る →':'確認を終えて画像作成へ →';
+  const names=easy?['答える','文章作り','確認','画像作り']:['内容入力','原稿作成','原稿確認','画像作成'];
+  tabs.forEach((tab,i)=>tab.lastChild.textContent=names[i]);
+}
+function renderQuestion(focus=false){
+  document.body.classList.toggle('easy',easy);
+  $('simpleMode').setAttribute('aria-pressed',easy);
+  $('normalMode').setAttribute('aria-pressed',!easy);
+  questions.forEach((item,i)=>$('q'+i).hidden=easy && question!==i);
+  $('question').textContent='質問 '+(question+1)+' / 4';
+  $('ask').textContent=questions[question][0];
+  $('tip').textContent=questions[question][1];
+  $('prevQuestion').hidden=!easy || question===0;
+  $('clear').hidden=easy && question!==0;
+  $('preferences').hidden=easy && question!==3;
+  $('privacy').hidden=easy && question===2;
+  $('forward').textContent=easy?(question===3?'文章を作る準備へ →':'次の質問へ →'):'原稿作成へ →';
+  for (const key of Object.keys(choices)) syncChoices(key);
+  updatePills();
+  refreshLabels();
+  if(focus && stage===0){
+    (easy?$('ask'):steps[0].querySelector('h1')).focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function setMode(value){
+  if(easy===value) return;
+  easy=value;
+  $('extra').open=!easy || ['sources','supplement','internal'].some(key=>$(key).value);
+  renderQuestion(true);
+}
+$('simpleMode').onclick=()=>setMode(true);
+$('normalMode').onclick=()=>setMode(false);
+$('prevQuestion').onclick=()=>{
+  if(question>0) question--;
+  renderQuestion(true);
+};
+$('showPaper').onclick=()=>$('preview').click();
+for(const key of Object.keys(choices)) setupChoices(key);
+
+
+function readForm(){
+  const data = Object.fromEntries(fields.map(key => [key,$(key).value.trim()]));
+  return {...data, pages, reserve:$('reserve').checked};
+}
+function notify(message){
+  $('feedback').textContent = message;
+}
+function persist(){
+  if (!$('save').checked) return;
+  try {
+    localStorage.setItem(storageKey,JSON.stringify(readForm()));
+  } catch {
+    $('save').checked = false;
+    notify('端末への保存に失敗しました。入力した内容はこの画面で使えます。');
+  }
+}
+function forget(){
+  try {
+    localStorage.removeItem(storageKey);
+    return true;
+  } catch {
+    notify('端末の保存データを削除できませんでした。ブラウザの保存設定をご確認ください。');
+    return false;
+  }
+}
+function fillForm(data){
+  fields.forEach(key => $(key).value = typeof data[key] === 'string' ? data[key] : '');
+  $('audience').value ||= '全職員';
+  $('reserve').checked = data.reserve !== false;
+  pages = Number(data.pages);
+  if (!Number.isInteger(pages) || pages < 1 || pages > 6) pages = 2;
+  updatePills();
+}
+function updatePills(){
+  [...$('pills').children].forEach((button,i)=>button.setAttribute('aria-pressed',i+1===pages));
+  [...$('pills').children].forEach((button,i)=>{
+    button.textContent=(i+1)+(easy?'枚':'');
+    button.dataset.caption=captions[i];
+  });
+  $('estimate').textContent = 'ChatGPTへの送信は計'+(pages+1)+'回（原稿1回＋画像'+pages+'回）';
+}
+function updateNav(){
+  tabs.forEach((tab,i)=>{
+    tab.disabled = i > unlocked;
+    if (i === stage) tab.setAttribute('aria-current','step');
+    else tab.removeAttribute('aria-current');
+  });
+}
+function show(index){
+  if (index > unlocked) return;
+  revision++;
+  stage = index;
+  notify('');
+  steps.forEach((step,i)=>step.hidden = i !== stage);
+  updateNav();
+  const data = readForm();
+  $('summary').hidden = stage === 0;
+  $('summary').textContent = data.theme+'　｜　'+(data.audience || '全職員')+'　｜　A4縦 '+pages+'ページ';
+  if(stage===0) renderQuestion(true);
+  else steps[stage].querySelector('h2').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function resetReview(){
+  checks.forEach(box=>box.checked=false);
+  $('approve').disabled = true;
+  savedPages.clear();
+  $('pages').replaceChildren();
+}
+function edited(){
+  revision++;
+  if (unlocked > 0) {
+    notify('内容が変わりました。手順2でもう一度コピーしてください。');
+  }
+  unlocked = 0;
+  resetReview();
+  $('draft').textContent = '原稿の指示文をコピー';
+  $('review').disabled = true;
+  guideDraft();
+  updateNav();
+  persist();
+}
+for (let n=1;n<=6;n++){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=n;
+  button.setAttribute('aria-label',n+'ページ');
+  button.onclick=()=>{
+    if (pages===n) return;
+    pages=n;
+    updatePills();
+    edited();
+  };
+  $('pills').append(button);
+}
+fields.forEach(key=>$(key).oninput=()=>{
+  $('theme').setCustomValidity('');
+  if(choices[key]) syncChoices(key);
+  edited();
+});
+$('reserve').onchange=edited;
+$('save').onchange=()=>{
+  if ($('save').checked) {
+    persist();
+    if ($('save').checked) notify('この端末で入力内容を自動保存します。');
+  } else if (forget()) notify('端末に保存した入力内容を削除しました。');
+};
+$('entry').onsubmit=event=>{
+  event.preventDefault();
+  if (!$('theme').value.trim()){
+    question=0;
+    renderQuestion(true);
+    $('theme').setCustomValidity('お知らせの内容を選ぶか、書いてください。');
+    $('theme').reportValidity();
+    return;
+  }
+  if(easy && question<3){
+    question++;
+    renderQuestion(true);
+    return;
+  }
+  unlocked=Math.max(1,unlocked);
+  show(1);
+};
+tabs.forEach((tab,i)=>tab.onclick=()=>show(i));
+document.querySelectorAll('[data-back]').forEach(button=>button.onclick=()=>show(Number(button.dataset.back)));
+
+function openDialog(id){
+  const dialog=$(id);
+  if (dialog.showModal) dialog.showModal();
+  else dialog.setAttribute('open','');
+}
+function closeDialog(id){
+  const dialog=$(id);
+  if (dialog.close) dialog.close();
+  else dialog.removeAttribute('open');
+}
+$('preview').onclick=()=>{
+  $('blank').hidden=!$('reserve').checked;
+  $('layout').textContent='全'+pages+'ページのうち1ページ目の構成例です。'+(pages>1?'2ページ目以降は通常の余白です。':'')+'実際のデザインはChatGPTで生成されます。';
+  openDialog('sample');
+};
+$('closeSample').onclick=()=>closeDialog('sample');
+$('example').onclick=()=>openDialog('exampleDialog');
+$('cancel').onclick=()=>closeDialog('exampleDialog');
+function useExample(data){
+  closeDialog('exampleDialog');
+  fillForm(data);
+  $('theme').setCustomValidity('');
+  $('extra').open=true;
+  edited();
+  notify('架空の入力例です。院内の運用に合わせて書き換えてください。');
+}
+$('room').onclick=()=>useExample({theme:'会議室の予約変更とキャンセル',supplement:'空いた時間をほかの部署でも使えるようにする',mustInclude:'予約一覧から日時を変更する方法と、会議を取りやめたときの取消手順',internal:'問い合わせ先は総務課（記入例）',pages:1});
+$('library').onclick=()=>useExample({theme:'職員図書室の利用案内',audience:'新入職員',supplement:'初めてでも図書室を利用できるようにする',mustInclude:'貸出手続きと返却場所を紹介する',internal:'貸出は窓口で受付。返却は入口の返却箱へ（記入例）',pages:2});
+
+async function copyInstruction(button,text,success){
+  const version=revision;
+  button.disabled=true;
+  let ok=false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok=true;
+  } catch {
+    if (version!==revision) return;
+    $('manualText').value=text;
+    openDialog('manual');
+    $('manualText').select();
+    $('copied').onclick=()=>{
+      closeDialog('manual');
+      if (revision===version) success();
+    };
+  } finally {
+    button.disabled=false;
+  }
+  if (ok && version===revision) success();
+}
+$('cancelManual').onclick=()=>closeDialog('manual');
+$('draft').onclick=()=>{
+  if (unlocked>=2 && !confirm('原稿を作り直すと確認と画像の進捗がリセットされます。続けますか？')) return;
+  copyInstruction($('draft'),buildMasterPrompt(readForm()),()=>{
+    resetReview();
+    unlocked=2;
+    updateNav();
+    $('draft').textContent='✓ コピー済み・もう一度コピー';
+    $('review').disabled=false;
+    guideDraft();
+    notify(easy?'':'原稿の指示文をコピーしました。ChatGPTに貼り付けて送信してください。');
+  });
+};
+$('review').onclick=()=>show(2);
+checks.forEach(box=>box.onchange=()=>{
+  $('approve').disabled=!checks.every(item=>item.checked);
+  if ($('approve').disabled && unlocked===3){
+    unlocked=2;
+    savedPages.clear();
+    $('pages').replaceChildren();
+    updateNav();
+    notify('再確認後、各ページの保存状態を確認し直してください。');
+  }
+});
+function imagePrompt(n){
+  const layout=n===1 && $('reserve').checked
+    ? '上部約25％はヘッダー用の完全な白紙とし、文字・線・背景色・装飾を一切置かないでください。'
+    : '上部の予約空白を作らず、通常の余白で開始してください。';
+  return '# 今回の画像化対象【最優先】\n描画区間'+n+'だけを1枚生成してください。\n'+layout+'\n\n'+RENDER_PROMPT;
+}
+function progress(){
+  $('count').textContent=pages+'ページ中 '+savedPages.size+'ページ保存済み';
+  const next=[...$('pages').children].find(row=>!row.classList.contains('done'));
+  for(const row of $('pages').children) row.classList.toggle('next',row===next);
+  $('meter').max=pages;
+  $('meter').value=savedPages.size;
+  $('complete').hidden=savedPages.size!==pages;
+}
+function buildPages(){
+  $('pages').replaceChildren();
+  for (let n=1;n<=pages;n++){
+    const row=document.createElement('div');
+    row.className='page';
+    const button=document.createElement('button');
+    button.textContent=pageLabel(n,false);
+    const label=document.createElement('label');
+    label.className='check';
+    const checkbox=document.createElement('input');
+    checkbox.type='checkbox';
+    checkbox.disabled=true;
+    label.append(checkbox,'画像を確認・保存済み');
+    checkbox.onchange=()=>{
+      if (checkbox.checked) savedPages.add(n);
+      else savedPages.delete(n);
+      row.classList.toggle('done',checkbox.checked);
+      progress();
+    };
+    button.onclick=()=>copyInstruction(button,imagePrompt(n),()=>{
+      button.textContent=pageLabel(n,true);
+      checkbox.disabled=false;
+      checkbox.checked=false;
+      checkbox.onchange();
+      notify(n+'枚目をコピーしました。先ほどのChatGPTの会話に貼り付けて送ってください。');
+    });
+    row.append(button,label);
+    $('pages').append(row);
+  }
+  progress();
+}
+$('approve').onclick=()=>{
+  if (!checks.every(box=>box.checked)) return;
+  if (unlocked<3) buildPages();
+  unlocked=3;
+  show(3);
+};
+function clearAll(){
+  if (!confirm('入力内容、端末に保存した内容、この画面の進捗をクリアしますか？')) return;
+  $('save').checked=false;
+  question=0;
+  fillForm({});
+  $('theme').setCustomValidity('');
+  edited();
+  show(0);
+  if (forget()) notify('入力内容と進捗をクリアしました。');
+}
+$('again').onclick=$('clear').onclick=clearAll;
+fillForm({});
+try {
+  const saved=JSON.parse(localStorage.getItem(storageKey));
+  if (saved && typeof saved==='object'){
+    fillForm(saved);
+    $('save').checked=true;
+    $('extra').open=true;
+    notify('保存した内容を読み込みました。共有の端末では、保存設定を質問4で確認してください。');
+  } else if (localStorage.getItem('koho_save_enabled')==='1' && localStorage.getItem('koho_form')) {
+    $('importOld').hidden=false;
+  }
+} catch {
+  $('save').disabled=true;
+  $('save').parentElement.append('（保存機能を利用できません）');
+}
+$('importOld').onclick=()=>{
+  if (!confirm('v27で保存した入力内容を読み込み、現在の入力と進捗を置き換えますか？')) return;
+  try {
+    fillForm(JSON.parse(localStorage.getItem('koho_form')));
+    $('theme').setCustomValidity('');
+    edited();
+    notify('v27の入力を読み込みました。旧版の保存データはv27で管理できます。');
+  } catch {
+    notify('旧版の入力を読み込めませんでした。');
+  }
+};
+renderQuestion();
+updateNav();
+</script>
+</html>
