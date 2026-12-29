@@ -88,6 +88,10 @@ dialog::backdrop{background:#17153a70}
 .sheet .branch em{display:block;font-size:2.8cqw;padding:1cqw 0;background:#e1f4f2}
 .sheet .branch em+em{margin-top:1cqw}
 .sheet .slots{margin-top:1cqw;border-bottom:.3cqw solid #83a6ad}
+.sheet .detail{border:.3cqw solid #83a6ad;line-height:1.5;font-size:2.9cqw}
+.sheet .detail span,.sheet .detail em{display:block;padding:.5cqw 1cqw}
+.sheet .detail span{background:#17324d;color:white}
+.sheet .detail em{border:.4cqw solid #e77927;margin:1cqw}
 .sheet .slots em{background:#087c7a;color:white;padding:.7cqw 1.4cqw}
 .sheet .mark{border-left:1.2cqw solid #e77927;padding-left:1.6cqw}
 .sheet .note{background:#e1f4f2;justify-content:space-evenly;line-height:1.2;color:#125960;font-weight:bold;border:0;text-align:center}
@@ -250,7 +254,7 @@ dialog::backdrop{background:#17153a70}
  <div class="lead"><strong>会議は中止。<br>会議室は予約中？</strong><div class="stat">1時間<span>14時から15時の予約例</span></div></div>
  <div><p><b>空いているのに、予約できない理由</b>会議が中止になっても予約が残っていると、ほかの部署からはその時間の会議室が埋まっているように見えます。</p></div>
  <div class="split">
-  <div><b>中止したのに、なぜ？</b><div class="compare"><span>予定表<em>会議なし</em></span><span>予約表<em class="held">予約中</em></span></div>予定表と会議室の予約表は連動していないためです。</div>
+  <div><b>予定表と予約表の違い</b><div class="compare"><span>予定表<em>会議なし</em></span><span>予約表<em class="held">予約中</em></span></div>二つの表は連動しないので、予約も別に取り消します。</div>
   <div><b>予定が変わったら</b><div class="branch">会議室<br>の予約<svg viewBox="0 0 30 50" aria-hidden="true" fill="none" stroke="#087c7a" stroke-width="2.5"><path d="M0 25H10V12H27M10 25V38H27M22 7L27 12L22 17M22 33L27 38L22 43"/></svg><span><em>延期なら変更</em><em>中止なら取消</em></span></div></div>
  </div>
  <div><div><b class="mark">取り消す時間帯を確認</b>前後の予約と間違えないように、会議の開始時刻と終了時刻を照らし合わせます。<div class="slots"><span>13時〜</span><em>14時〜15時</em><span>15時〜</span></div></div>
@@ -276,7 +280,7 @@ dialog::backdrop{background:#17153a70}
    <path stroke="#17324d" fill="#e1f4f2" d="M3 81h72l10 38H13Z"/><path stroke="#17324d" fill="none" d="M9 120h100"/><path stroke="#087C7A" stroke-width="4" fill="none" d="m34 100 7 7 13-15"/>
   </svg>
  </div>
- <div class="split"><div><b class="mark">確認するのは元の時間帯</b>会議を延期したときも、新しい日時だけでなく元の予約枠を見ておきましょう。</div><div><em>西館 2階　会議室</em><div class="slots"><span>13時</span><em>14〜15時</em><span>15時</span></div></div></div>
+ <div class="split"><div><b class="mark">元の予約枠を探す</b>会議を延期したときは、変更前の日時と部屋の名前を手がかりにします。</div><div><div class="detail"><span>予約一覧　／　4月10日</span><em>西館 2階　14時〜15時</em></div></div></div>
  <div class="split"><div><b class="mark">予約表で何が変わる？</b>会議室の予約を取り消すと、ほかの部署もその時間帯を選べるようになります。</div><div><div class="compare"><span>取消前<em class="held">予約中</em></span><span>取消後<em>空き</em></span></div></div></div>
  <div class="split"><div><b class="mark">まだ「予約中」なら</b>取り消した直後に別の会議が入ることもあるので、会議名を確かめましょう。</div><div><div class="branch">会議名<svg viewBox="0 0 30 50" aria-hidden="true" fill="none" stroke="#087c7a" stroke-width="2.5"><path d="M0 25H10V12H27M10 25V38H27M22 7L27 12L22 17M22 33L27 38L22 43"/></svg><span><em>元の会議 → 確認</em><em>別の会議 → 完了</em></span></div></div></div>
  <div class="note"><span>① 日時を確認</span><span>② 変更・取消</span><span>③ 空きを確認</span></div>
