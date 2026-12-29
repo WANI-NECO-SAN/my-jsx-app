@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>院内広報メーカー v30.4</title>
+<title>院内広報メーカー v30.5</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -77,11 +77,19 @@ dialog::backdrop{background:#17153a70}
 .sheet .split>div{flex:1}
 .sheet .split>div+div{border-left:.25cqw solid #83a6ad;padding-left:3cqw}
 .sheet .art{width:32%;flex:none}
-.sheet .flow{display:flex;justify-content:space-evenly;align-items:center;gap:1cqw;font-size:3cqw;font-weight:700;margin:1cqw 0;color:#087c7a}
-.sheet .flow i{font-style:normal;font-size:4.7cqw;color:#d86313}
+.sheet .compare,.sheet .branch,.sheet .slots{display:flex;align-items:center;font-weight:700;font-size:2.9cqw;line-height:1.35}
+.sheet .compare{gap:2cqw;margin:1.5cqw 0 1cqw}
+.sheet .compare span{flex:1;text-align:center;border:.3cqw solid #83a6ad;border-top:1cqw solid #087c7a;padding-top:.5cqw}
+.sheet .compare em{display:block;background:#e1f4f2;padding:.5cqw}
+.sheet .compare .held{background:#fff0e1;color:#984006}
+.sheet .branch{gap:1cqw}
+.sheet .branch svg{width:7cqw;height:12cqw;flex:none}
+.sheet .branch span,.sheet .slots span{text-align:center;flex:1}
+.sheet .branch em{display:block;font-size:2.8cqw;padding:1cqw 0;background:#e1f4f2}
+.sheet .branch em+em{margin-top:1cqw}
+.sheet .slots{margin-top:1cqw;border-bottom:.3cqw solid #83a6ad}
+.sheet .slots em{background:#087c7a;color:white;padding:.7cqw 1.4cqw}
 .sheet .mark{border-left:1.2cqw solid #e77927;padding-left:1.6cqw}
-.sheet .list{display:grid;gap:1.3cqw}
-.sheet .list em{border-bottom:.3cqw solid #c3d9d9;padding-bottom:1cqw}
 .sheet .note{background:#e1f4f2;justify-content:space-evenly;line-height:1.2;color:#125960;font-weight:bold;border:0;text-align:center}
 .sheet .note span+span{border-left:.25cqw solid #95c3c3;padding-left:4cqw}
 #samplePages{display:none}
@@ -193,7 +201,7 @@ dialog::backdrop{background:#17153a70}
  #promptLine,.proof{padding:6px 10px}
 }
 </style>
-<header><span class="logo" aria-hidden="true">✦</span><strong>院内広報メーカー</strong><small>v30.4</small></header>
+<header><span class="logo" aria-hidden="true">✦</span><strong>院内広報メーカー</strong><small>v30.5</small></header>
 <main>
 <div id="feedback" role="status"></div>
 <section>
@@ -227,7 +235,7 @@ dialog::backdrop{background:#17153a70}
 <p>ページを押し、原稿と<strong>同じ会話</strong>に貼り付けて送信します。上限で止まったら再開後に同じページを押します。</p>
 <div id="pages"></div>
 <p id="status" role="status"></p>
-<p class="proof"><strong>配布前の確認</strong>　画像を保存する前に、原稿の「照合メモ」と名前・日付・数字・単位・手順・出典を見比べ、余白も確認します。</p>
+<p class="proof"><strong>配布前の確認</strong>　原稿と画像を見比べ、図の抜け・矢印の向き・名前・日付・数字・単位・手順・出典・余白を確認します。</p>
 <div class="actions"><button id="back">← 入力に戻る</button><button id="again">新しく作る</button></div>
 </section>
 <dialog id="sample" aria-labelledby="sampleTitle" data-side="first">
@@ -242,10 +250,10 @@ dialog::backdrop{background:#17153a70}
  <div class="lead"><strong>会議は中止。<br>会議室は予約中？</strong><div class="stat">1時間<span>14時から15時の予約例</span></div></div>
  <div><p><b>空いているのに、予約できない理由</b>会議が中止になっても予約が残っていると、ほかの部署からはその時間の会議室が埋まっているように見えます。</p></div>
  <div class="split">
-  <div><b>予約表にはどう映る？</b>会議の予定を消しても、会議室の予約は残ります。<div class="flow">会議中止<i>→</i>予約中</div></div>
-  <div><b>予定が変わったら</b><div class="list"><em>日程を変える → 変更</em><em>会議をやめる → 取消</em></div></div>
+  <div><b>中止したのに、なぜ？</b><div class="compare"><span>予定表<em>会議なし</em></span><span>予約表<em class="held">予約中</em></span></div>予定表と会議室の予約表は連動していないためです。</div>
+  <div><b>予定が変わったら</b><div class="branch">会議室<br>の予約<svg viewBox="0 0 30 50" aria-hidden="true" fill="none" stroke="#087c7a" stroke-width="2.5"><path d="M0 25H10V12H27M10 25V38H27M22 7L27 12L22 17M22 33L27 38L22 43"/></svg><span><em>延期なら変更</em><em>中止なら取消</em></span></div></div>
  </div>
- <div><div><b class="mark">会議室の予約も忘れずに</b>早めに予約を取り消せば、急な打ち合わせで部屋を探している部署が、その時間を使えるようになります。</div>
+ <div><div><b class="mark">取り消す時間帯を確認</b>前後の予約と間違えないように、会議の開始時刻と終了時刻を照らし合わせます。<div class="slots"><span>13時〜</span><em>14時〜15時</em><span>15時〜</span></div></div>
   <svg class="art" viewBox="0 0 132 90" aria-hidden="true" fill="none" stroke="#17324D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
    <rect x="3" y="16" width="63" height="56" rx="5" fill="#ecf9f7"/><path d="M3 31H66M18 11v10m32-10v10M14 42h40m-40 11h40M14 63h26"/><path stroke="#E77927" stroke-width="4" d="m43 40 12 13m0-13L43 53"/>
    <g fill="#bd8d60" stroke="#704525"><ellipse cx="95" cy="62" rx="23" ry="22"/><circle cx="78" cy="22" r="10"/><circle cx="112" cy="21" r="10"/><ellipse cx="95" cy="36" rx="26" ry="23"/><path d="M82 58Q57 36 53 49q-3 9 26 19M111 59q-16 13-9 15q7 2 13-9"/></g>
@@ -259,7 +267,7 @@ dialog::backdrop{background:#17153a70}
 <article class="paper" id="lastExample" aria-label="最終ページの例">
 <div class="sheet">
  <div class="lead">
-  <div><strong>予約を取り消したら<br><em>空き状況を確認</em></strong>予約一覧で、元の時間帯にほかの部署が予約できるかを確かめましょう。</div>
+  <div><strong>予約を取り消したら<br><em>空き状況を確認</em></strong>予定表を閉じる前に、会議室の予約一覧も開いてみましょう。</div>
   <svg class="art" viewBox="0 0 130 128" aria-hidden="true" stroke="#92552a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
    <path d="M72 82Q96 68 113 89T125 120Q96 128 75 113" fill="#f7ce84"/>
    <path d="M36 57Q3 19 14 4Q31 1 56 33Q68 31 77 33Q103 2 117 6Q124 23 98 55Q114 77 84 85L92 113H33L46 83Q17 73 36 57Z" fill="#eab469"/>
@@ -268,9 +276,9 @@ dialog::backdrop{background:#17153a70}
    <path stroke="#17324d" fill="#e1f4f2" d="M3 81h72l10 38H13Z"/><path stroke="#17324d" fill="none" d="M9 120h100"/><path stroke="#087C7A" stroke-width="4" fill="none" d="m34 100 7 7 13-15"/>
   </svg>
  </div>
- <div class="split"><div><b class="mark">予約を探す</b>似た名前の会議があるときは、日付と部屋の名前も照らし合わせます。</div><div class="list"><em>会議室　西館 2階</em><em>時　間　14時〜15時</em></div></div>
- <div class="split"><div><b class="mark">中止と延期の違い</b>延期の場合は、変更先の部屋が空いているかも確認しておきましょう。</div><div class="list"><em>中止 → 予約を取り消す</em><em>延期 → 日時を変更する</em></div></div>
- <div class="split"><div><b class="mark">最後に予約表を開く</b>元の時間帯が「空き」に変われば、ほかの部署からも予約できます。</div><div class="flow">予約中<i>→</i>空き</div></div>
+ <div class="split"><div><b class="mark">確認するのは元の時間帯</b>会議を延期したときも、新しい日時だけでなく元の予約枠を見ておきましょう。</div><div><em>西館 2階　会議室</em><div class="slots"><span>13時</span><em>14〜15時</em><span>15時</span></div></div></div>
+ <div class="split"><div><b class="mark">予約表で何が変わる？</b>会議室の予約を取り消すと、ほかの部署もその時間帯を選べるようになります。</div><div><div class="compare"><span>取消前<em class="held">予約中</em></span><span>取消後<em>空き</em></span></div></div></div>
+ <div class="split"><div><b class="mark">まだ「予約中」なら</b>取り消した直後に別の会議が入ることもあるので、会議名を確かめましょう。</div><div><div class="branch">会議名<svg viewBox="0 0 30 50" aria-hidden="true" fill="none" stroke="#087c7a" stroke-width="2.5"><path d="M0 25H10V12H27M10 25V38H27M22 7L27 12L22 17M22 33L27 38L22 43"/></svg><span><em>元の会議 → 確認</em><em>別の会議 → 完了</em></span></div></div></div>
  <div class="note"><span>① 日時を確認</span><span>② 変更・取消</span><span>③ 空きを確認</span></div>
  <footer>院内広報　｜　施設利用のお知らせ<span>架空の例</span></footer>
 </div>
@@ -299,8 +307,8 @@ function pagePlan(n,total,reserve){
     ? '上段は左に濃紺の大見出し、右に主題を表す数値を単位付きで青緑に大きく置き、対象と時点を添える。適切な数値がなければ要点を示す図を置く。直下に全幅の導入を入れる。'
     : '上段は左の約6割に濃紺と青緑の見出しと前ページから続く具体的な場面、右にその場面を実演する指定動物と道具を置く。';
   const middle=n===1
-    ? '中段は左右2列。左に背景の解説と流れ図、右に関連項目を物のアイコンと短いラベルで整理する。その下は全幅の横段で、本文の隣に比較図や補足図を置き、指定動物が要点を示す。'
-    : '中段以降は話題ごとに横段を重ねる。各段は左に小見出しとまとまりのある本文、右にその説明に対応する比較図・操作例・関係図などを一つ。段ごとに幅の比率を変え、必要なら重要な数字と説明を横に並べる。';
+    ? '中段は左右2列。左は小見出しの直下に主図を大きく置き、その下で背景を説明する。右は関連項目を短いラベルで整理する。左右いずれかの解説のそばに、特に迷いやすい違いや確認箇所を示す小さな補助図を添える。その下は全幅の横段とし、本文の隣にもう一つの補助図を置き、指定動物が要点を示す。'
+    : '中段以降は話題ごとに横段を重ねる。左に小見出しとまとまりのある本文、右にその説明に対応する図を置く。最も重要な段は主図に横幅の半分ほどを使い、ほかの段には条件の分岐や操作箇所などを示す補助図を配する。';
   const end=n===total
     ? '下段は記事全体の結び。覚えてほしい行動や要点が複数あれば、薄い青緑の帯に最大3点を短く横並びにし、同じまとめを本文で繰り返さない。1点なら一文で締める。'
     : '下段は次ページの話につながる一文で終える。ここでは総まとめを置かない。';
@@ -308,7 +316,11 @@ function pagePlan(n,total,reserve){
 }
 
 const design = `A4縦（幅と高さの比は210対297）、白地の院内情報誌の特集。左右の余白は各4〜5％。和文ゴシックで、太い濃紺（#17324D）の大見出し、青緑（#087C7A）のキーワード、ごく少量のオレンジ（#E77927）の短い縦線や注意点。強調は色だけに頼らず、太さやラベルも使う。
-紙面の上から下へ、細い横罫線で区切った読み物と図解を組み合わせる。本文と図は隣り合わせにし、左右の列の上端をそろえる。独立した角丸カードの羅列や、中央を一つの大きな絵で埋める構図は避ける。図の種類は資料に合わせて選び、数字や手順がなければ物や書類を使った図に替える。出典・注記と指定の発行元は最下部に小さく読みやすくまとめる。
+細い横罫線で段を区切り、左右の列の上端をそろえる。独立した角丸カードの羅列や、中央を一つの大きな絵で埋める構図は避ける。出典・注記と指定の発行元は最下部に小さく読みやすくまとめる。
+【図解で伝えること】
+各ページに主図1点と補助図2点を目安に、図の場所を先に確保する。主図は記事の中心となる関係を示し、補助図はそれぞれ別の疑問に答える。本文を隠しても、見出しの問いに図だけで答えられるようにする。動物の挿絵、大きな数字、アイコン付きの項目一覧だけでは図解に数えない。
+関係は物や組織を表す絵と役割を記した線、手順は順番の分かる矢印、条件は分岐、違いは同じ項目を左右に並べた比較、確認箇所は書類や画面の拡大図で示す。内訳を帯グラフにするのは全体と各部分の値がそろう場合だけとし、長さを比率に合わせる。
+矢印は根拠のある向きに限り、経路や原因が不明なら推測でつながない。同じ内容の図を重ねず、根拠や紙幅が足りなければ原稿の段階で点数を減らす。図中は短いラベルを使い、線と文字を重ねない。
 【描くキャラクターは指定動物だけ】
 各ページの指定動物を1体だけ、色鉛筆の柔らかな線と塗りむらで描く。前足やくちばしなど種の特徴を保ち、道具を使う動作を実演させる。他の図は物や線、短いラベルで明瞭に描き、吹き出しは付けない。
 人間は一切描かない。職員や患者のイラスト・写真、人の手や後ろ姿、シルエット、人型アイコン、画面や証明書内の顔写真も禁止。職種・役割は文字と物で示す。人に関する本文や図のラベルはそのまま残す。`;
@@ -361,12 +373,13 @@ ${sectionPlan}
 
 【原稿を出す前の読み直し】
 各ページのタイトルを入力テーマと比べ、言葉を少し変えただけなら読者の場面から書き直します。配置指示には指定動物の具体的な動作を一つ入れ、人を描く箇所は動物や物だけの構図に直します。
+図のある欄では、見出しと図が同じ問いに答えているか点検します。たとえば原因を説明する欄に、その後の対応手順を置かないでください。原因が未公表なら、見出しも分かっている範囲に合わせ、確認できた関係だけを描きます。図に移した列挙や比較は本文で繰り返さず、前後をつなぐ説明は残します。
 初稿でも修正時でも、見出しと図をいったん外して本文を通読します。段組みの都合で文を途中で切ったり、理由と結論を違う欄に分けたりしていないか確認します。文と文、段落やページの境目で話が飛ぶ箇所は、事実を並べ直すか、資料にある理由や背景を補ってつなぎます。音読するつもりで読み返し、句点のたびに話が途切れる箇所、同じ語尾が単調に続く箇所、途中で主語を見失う長い文を整えます。この点検の過程は出力しません。
 
 【原稿の出力方法】
 まず中心メッセージを一文で示し、上記の「【KH-」で始まる各ページの識別見出しを括弧ごと一字も変えずに各ページの冒頭に1回ずつ付け、順番に次の3項目を出してください。
 1. 「掲載する全文」　冒頭に「誌面タイトル」と明記して採用した大見出しを一つだけ置き、その下に導入・本文、小見出し、図中の全ラベル・値と単位、注記、出典、該当する結びを印刷する言葉で確定してください。
-2. 「配置指示」　上のページ構成に沿って各段の左右に置く段落・図・ラベルの組み合わせと指定動物の動作を明記します。連携なら誰が何を誰に渡すか、比較なら同じ尺度で値を示します。時系列が不明なら関係図にします。
+2. 「配置指示」　段落の位置と指定動物の動作を示し、主図・補助図ごとに「対応する見出し／位置／何が分かる図か／描く物・線の向きや比較軸／使うラベルと値」を各1行で指定します。図中の表記は「掲載する全文」と一致させます。図の管理名は印刷しません。
 3. 「照合メモ」　このページの固有名詞、日付、数値と単位・対象、手順と担当、出典のうち特に間違えやすい箇所を原文どおり短く列記。画像と見比べるためのメモです。
 最後に参照した資料一覧をまとめます。識別見出し・配置指示・照合メモ・資料一覧は印刷しません。
 同じ会話で原稿の修正を頼まれたら、該当ページの識別見出しと動物を維持し、修正したページの3項目を省略せず再掲してください。メーカーから新しい版が届いた場合は新しい識別見出しを使います。
@@ -678,6 +691,8 @@ ${design}
 【このページの段組み】
 ${pagePlan(n,pages,$('reserve').checked)}
 各段は対応する解説と図を同じ高さで読み比べられるよう組みます。各欄の本文は段落単位で流し込み、行末で自然に折り返します。文章量に応じて段の高さや図の大きさを調整し、文字を極端に小さくしません。
+【図解の描画】
+点数の目安より確定原稿の「配置指示」を優先します。画像生成機能に、主図と各補助図の位置、描く物、線の接続先・向き、比較軸、ラベルと値を図ごとに渡し、対応する見出しの近くにすべて描きます。文章や単独のアイコンに置き換えません。旧原稿で図の指定が足りない場合は、確定済みの語句と関係だけで図示できる範囲に限ります。
 【誌面に載せる内容】
 大見出しは「掲載する全文」にある「誌面タイトル」の文言だけを使います。入力テーマ・管理用の見出し・中心メッセージをタイトルに転用せず、「誌面タイトル」という項目名も印刷しません。旧形式で該当欄がない場合だけ、元の大見出しがテーマの言い換えなら、本文にある身近な場面や行動を切り口に大見出しだけを新しく作ります。利用者が明示的に指定したタイトルは維持します。
 指定の位置に「${animal}」が実際に動作する場面を一度だけ描きます。元の配置指示に人物がいても動物と道具だけに置き換えます。画像生成機能に渡す指示の冒頭にも「キャラクターは${animal}1体のみ、人間・人型マークなし」と入れ、動物の動作と道具の位置を具体的に指定します。
@@ -685,7 +700,7 @@ ${pagePlan(n,pages,$('reserve').checked)}
 生成前に「照合メモ」と原稿に照らし、固有名詞、日付、数値と単位・対象・条件、担当者、矢印と手順の順番、出典を点検します。原稿の文の順序と段落のまとまりを保ち、一文ずつ別の枠や箇条書きに分けません。文字の欠落や重なりは配置で防ぎ、本文を省略・言い換えせずに掲載します。
 
 【仕上げ】
-最初に完成誌面の画像を提示します。生成後に画像を読み取れる場合は、画像上の文字と図を原稿・照合メモと見比べ、採用したタイトル、段組みと本文の順序、指定動物1体のみで人間がいないこと、上部余白やはみ出しも確認してください。誤りを見つけたら箇所と正しい表記を短く伝えます。画像を確認できない場合は確認済みとせず、必要な目視確認を短く伝えます。
+最初に完成誌面の画像を提示します。生成後に画像を読み取れる場合は、原稿・照合メモと見比べ、主図・補助図の抜け、見出しとの対応、矢印の向き、数値と図の比率を点検します。採用したタイトル、段組みと本文の順序、指定動物1体のみで人間がいないこと、上部余白やはみ出しも確認してください。誤りを見つけたら箇所と正しい内容を短く伝えます。画像を確認できない場合は確認済みとせず、必要な目視確認を短く伝えます。
 利用上限が明示された場合は、再開可能になったらこの会話に同じページの指示を再送できると伝えます。再開時刻は実際に表示された場合だけ案内します。`;
 }
 function buildPages(){
